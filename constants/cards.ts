@@ -1,0 +1,66 @@
+export const CARD_WIDTH = 70;
+export const CARD_HEIGHT = 100;
+
+// Metro bundler requires static require() calls — no dynamic imports
+export const CARD_IMAGES: Record<string, ReturnType<typeof require>> = {
+  Hearts_2: require('@/assets/cards/Hearts_2_black.png'),
+  Hearts_3: require('@/assets/cards/Hearts_3_black.png'),
+  Hearts_4: require('@/assets/cards/Hearts_4_black.png'),
+  Hearts_5: require('@/assets/cards/Hearts_5_black.png'),
+  Hearts_6: require('@/assets/cards/Hearts_6_black.png'),
+  Hearts_7: require('@/assets/cards/Hearts_7_black.png'),
+  Hearts_8: require('@/assets/cards/Hearts_8_black.png'),
+  Hearts_9: require('@/assets/cards/Hearts_9_black.png'),
+  Hearts_10: require('@/assets/cards/Hearts_10_black.png'),
+  Hearts_A: require('@/assets/cards/Hearts_A_black.png'),
+  Hearts_Jack: require('@/assets/cards/Hearts_Jack_black.png'),
+  Hearts_Queen: require('@/assets/cards/Hearts_Queen_black.png'),
+  Hearts_King: require('@/assets/cards/Hearts_King_black.png'),
+
+  Clovers_2: require('@/assets/cards/Clovers_2_black.png'),
+  Clovers_3: require('@/assets/cards/Clovers_3_black.png'),
+  Clovers_4: require('@/assets/cards/Clovers_4_black.png'),
+  Clovers_5: require('@/assets/cards/Clovers_5_black.png'),
+  Clovers_6: require('@/assets/cards/Clovers_6_black.png'),
+  Clovers_7: require('@/assets/cards/Clovers_7_black.png'),
+  Clovers_8: require('@/assets/cards/Clovers_8_black.png'),
+  Clovers_9: require('@/assets/cards/Clovers_9_black.png'),
+  Clovers_10: require('@/assets/cards/Clovers_10_black.png'),
+  Clovers_A: require('@/assets/cards/Clovers_A_black.png'),
+  Clovers_Jack: require('@/assets/cards/Clovers_Jack_black.png'),
+  Clovers_Queen: require('@/assets/cards/Clovers_Queen_black.png'),
+  Clovers_King: require('@/assets/cards/Clovers_King_black.png'),
+
+  Pikes_2: require('@/assets/cards/Pikes_2_black.png'),
+  Pikes_3: require('@/assets/cards/Pikes_3_black.png'),
+  Pikes_4: require('@/assets/cards/Pikes_4_black.png'),
+  Pikes_5: require('@/assets/cards/Pikes_5_black.png'),
+  Pikes_6: require('@/assets/cards/Pikes_6_black.png'),
+  Pikes_7: require('@/assets/cards/Pikes_7_black.png'),
+  Pikes_8: require('@/assets/cards/Pikes_8_black.png'),
+  Pikes_9: require('@/assets/cards/Pikes_9_black.png'),
+  Pikes_10: require('@/assets/cards/Pikes_10_black.png'),
+  Pikes_A: require('@/assets/cards/Pikes_A_black.png'),
+  Pikes_Jack: require('@/assets/cards/Pikes_Jack_black.png'),
+  Pikes_Queen: require('@/assets/cards/Pikes_Queen_black.png'),
+  Pikes_King: require('@/assets/cards/Pikes_King_black.png'),
+
+  Tiles_2: require('@/assets/cards/Tiles_2_black.png'),
+  Tiles_3: require('@/assets/cards/Tiles_3_black.png'),
+  Tiles_4: require('@/assets/cards/Tiles_4_black.png'),
+  Tiles_5: require('@/assets/cards/Tiles_5_black.png'),
+  Tiles_6: require('@/assets/cards/Tiles_6_black.png'),
+  Tiles_7: require('@/assets/cards/Tiles_7_black.png'),
+  Tiles_8: require('@/assets/cards/Tiles_8_black.png'),
+  Tiles_9: require('@/assets/cards/Tiles_9_black.png'),
+  Tiles_10: require('@/assets/cards/Tiles_10_black.png'),
+  Tiles_A: require('@/assets/cards/Tiles_A_black.png'),
+  Tiles_Jack: require('@/assets/cards/Tiles_Jack_black.png'),
+  Tiles_Queen: require('@/assets/cards/Tiles_Queen_black.png'),
+  Tiles_King: require('@/assets/cards/Tiles_King_black.png'),
+
+  joker1: require('@/assets/cards/joker.png'),
+  joker2: require('@/assets/cards/joker.png'),
+};
+
+export const DECK_IDS: string[] = Object.keys(CARD_IMAGES);

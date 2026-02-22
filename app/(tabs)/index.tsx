@@ -1,98 +1,72 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useCallback, useMemo, useState } from "react";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { DraggableCard } from "@/components/draggable-card";
+import {
+  CARD_HEIGHT,
+  CARD_IMAGES,
+  CARD_WIDTH,
+  DECK_IDS,
+} from "@/constants/cards";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-export default function HomeScreen() {
+// Deterministic rotation per card: -14 to +14 degrees
+const ROTATIONS = DECK_IDS.map((_, i) => ((i * 13 + 5) % 29) - 14);
+
+// Stable index lookup to avoid O(n) indexOf on every render
+const ID_TO_INDEX: Record<string, number> = {};
+DECK_IDS.forEach((id, i) => {
+  ID_TO_INDEX[id] = i;
+});
+
+export default function CardTable() {
+  const { width, height } = useWindowDimensions();
+
+  // All cards start in a spiralling pile at the screen center
+  const initialPositions = useMemo(() => {
+    const cx = (width - CARD_WIDTH) / 2;
+    const cy = (height - CARD_HEIGHT) / 2;
+    return DECK_IDS.map((_, i) => ({
+      x: Math.round(cx + Math.cos(i * 0.85) * Math.min(i * 0.6, 18)),
+      y: Math.round(cy + Math.sin(i * 0.85) * Math.min(i * 0.6, 18)),
+    }));
+  }, [width, height]);
+
+  // Render order — last element is on top; move a card to end to bring it to front
+  const [cardOrder, setCardOrder] = useState<string[]>(() => [...DECK_IDS]);
+
+  const bringToFront = useCallback((id: string) => {
+    setCardOrder((prev) => {
+      if (prev[prev.length - 1] === id) return prev;
+      return [...prev.filter((c) => c !== id), id];
+    });
+  }, []);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
+    <View style={styles.table}>
+      <GestureHandlerRootView>
+        {cardOrder.map((id) => {
+          const idx = ID_TO_INDEX[id];
+          return (
+            <DraggableCard
+              key={id}
+              id={id}
+              image={CARD_IMAGES[id]}
+              initialX={initialPositions[idx].x}
+              initialY={initialPositions[idx].y}
+              rotation={ROTATIONS[idx]}
+              bringToFront={bringToFront}
             />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+          );
+        })}
+      </GestureHandlerRootView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  table: {
+    flex: 1,
+    backgroundColor: "#2d6a4f",
   },
 });
