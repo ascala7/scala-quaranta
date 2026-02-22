@@ -1,6 +1,8 @@
 export const CARD_WIDTH = 70;
 export const CARD_HEIGHT = 100;
 
+export const CARD_BACK = require('@/assets/cards/card_back.png');
+
 // Metro bundler requires static require() calls — no dynamic imports
 export const CARD_IMAGES: Record<string, ReturnType<typeof require>> = {
   Hearts_2: require('@/assets/cards/Hearts_2_black.png'),
@@ -63,4 +65,17 @@ export const CARD_IMAGES: Record<string, ReturnType<typeof require>> = {
   joker2: require('@/assets/cards/joker.png'),
 };
 
+// Single deck (54 unique IDs)
 export const DECK_IDS: string[] = Object.keys(CARD_IMAGES);
+
+// Double deck (108 unique IDs) — each card suffixed _d1 or _d2
+export const DOUBLE_DECK_IDS: string[] = [
+  ...DECK_IDS.map((id) => `${id}_d1`),
+  ...DECK_IDS.map((id) => `${id}_d2`),
+];
+
+// Resolve a double-deck ID (e.g. "Hearts_A_d1") back to its image
+export function getCardImage(id: string): ReturnType<typeof require> {
+  const base = id.replace(/_d[12]$/, '');
+  return CARD_IMAGES[base];
+}
