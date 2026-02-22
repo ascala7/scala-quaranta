@@ -38,6 +38,44 @@ export function isValidSet(cardIds: string[]): boolean {
   return isValidGroup(cardIds) || isValidRun(cardIds);
 }
 
+// Point values: 2-10 face value, A/J=11, Q=12, K=13, joker=15
+export function cardPoints(id: string): number {
+  const card = parseCard(id);
+  if (!card) return 15; // joker
+  if (card.rank === 'A' || card.rank === 'Jack') return 11;
+  if (card.rank === 'Queen') return 12;
+  if (card.rank === 'King') return 13;
+  return parseInt(card.rank, 10) || 0;
+}
+
+export function totalPoints(cardIds: string[]): number {
+  return cardIds.reduce((sum, id) => sum + cardPoints(id), 0);
+}
+
+// Returns true if newCard can legally extend an existing committed set
+export function canExtendSet(existingCards: string[], newCard: string): boolean {
+  if (existingCards.length === 0) return false;
+  const newParsed = parseCard(newCard);
+  if (!newParsed) return false; // joker wildcard — skip for now
+
+  const parsed = existingCards
+    .map(parseCard)
+    .filter((c): c is NonNullable<ReturnType<typeof parseCard>> => c !== null);
+  if (parsed.length !== existingCards.length) return false; // existing set has jokers — skip
+
+  // Group: same rank
+  if (parsed.every((c) => c.rank === parsed[0].rank)) {
+    return newParsed.rank === parsed[0].rank;
+  }
+
+  // Run: same suit, consecutive — can extend at either end
+  if (!parsed.every((c) => c.suit === parsed[0].suit)) return false;
+  if (newParsed.suit !== parsed[0].suit) return false;
+  const values = parsed.map((c) => RANK_ORDER[c.rank] ?? 0).sort((a, b) => a - b);
+  const v = RANK_ORDER[newParsed.rank] ?? 0;
+  return v === values[values.length - 1] + 1 || v === values[0] - 1;
+}
+
 // Greedy: find groups first, then runs. Returns valid sets and cards that didn't fit.
 export function findValidSets(cardIds: string[]): { sets: string[][]; leftovers: string[] } {
   const sets: string[][] = [];

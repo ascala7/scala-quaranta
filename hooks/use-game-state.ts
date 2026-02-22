@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { DOUBLE_DECK_IDS } from '@/constants/cards';
-import { RANK_ORDER, findValidSets, parseCard } from '@/utils/card-utils';
+import { RANK_ORDER, canExtendSet, findValidSets, parseCard, totalPoints } from '@/utils/card-utils';
 
 const SUIT_ORDER: Record<string, number> = { Hearts: 0, Diamonds: 1, Clubs: 2, Spades: 3 };
 
@@ -17,6 +17,8 @@ interface State {
   phase: Phase;
   stagedCards: string[];
   committedSets: string[][];
+  player1HasGoneDown: boolean;
+  player2HasGoneDown: boolean;
 }
 
 function shuffle(arr: string[]): string[] {
@@ -39,6 +41,8 @@ function dealInitialState(): State {
     phase: 'pick',
     stagedCards: [],
     committedSets: [],
+    player1HasGoneDown: false,
+    player2HasGoneDown: false,
   };
 }
 
@@ -104,17 +108,59 @@ export function useGameState() {
       if (s.phase !== 'play' && s.phase !== 'discard') return s;
       if (!s.player1Hand.includes(id)) return s;
 
-      // Auto-commit valid sets from staged cards; return leftovers to p1 hand
       const { sets, leftovers } = findValidSets(s.stagedCards);
+
+      let newHasGoneDown = s.player1HasGoneDown;
+      let setsToCommit: string[][] = [];
+      let returnToHand: string[] = leftovers;
+
+      if (sets.length > 0) {
+        if (s.player1HasGoneDown) {
+          // Already down — commit everything valid
+          setsToCommit = sets;
+        } else {
+          // First time going down — must total ≥ 40 points
+          const pts = sets.reduce((sum, set) => sum + totalPoints(set), 0);
+          if (pts >= 40) {
+            setsToCommit = sets;
+            newHasGoneDown = true;
+          } else {
+            // Doesn't meet minimum — return all staged cards to hand
+            returnToHand = [...s.stagedCards];
+          }
+        }
+      }
 
       return {
         ...s,
-        player1Hand: [...s.player1Hand.filter((c) => c !== id), ...leftovers],
+        player1Hand: [...s.player1Hand.filter((c) => c !== id), ...returnToHand],
         discardPile: [id, ...s.discardPile],
         stagedCards: [],
-        committedSets: [...s.committedSets, ...sets],
+        committedSets: [...s.committedSets, ...setsToCommit],
+        player1HasGoneDown: newHasGoneDown,
         currentPlayer: 'p2',
         phase: 'pick',
+      };
+    });
+  }
+
+  function attachCardToSet(setIndex: number, cardId: string) {
+    setState((s) => {
+      if (!s.player1HasGoneDown) return s;
+      const inHand = s.player1Hand.includes(cardId);
+      const inStaged = s.stagedCards.includes(cardId);
+      if (!inHand && !inStaged) return s;
+      const existingSet = s.committedSets[setIndex];
+      if (!existingSet || !canExtendSet(existingSet, cardId)) return s;
+
+      const newSets = s.committedSets.map((set, i) =>
+        i === setIndex ? [...set, cardId] : set,
+      );
+      return {
+        ...s,
+        player1Hand: inHand ? s.player1Hand.filter((c) => c !== cardId) : s.player1Hand,
+        stagedCards: inStaged ? s.stagedCards.filter((c) => c !== cardId) : s.stagedCards,
+        committedSets: newSets,
       };
     });
   }
@@ -161,9 +207,11 @@ export function useGameState() {
     committedSets: state.committedSets,
     pickFromDeck,
     pickFromDiscard,
+    player1HasGoneDown: state.player1HasGoneDown,
     stageCard,
     unstageCard,
     discardCard,
+    attachCardToSet,
     sortHand,
     reorderHand,
     redeal,

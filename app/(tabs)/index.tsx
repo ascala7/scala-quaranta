@@ -105,7 +105,9 @@ export default function CardTable() {
           ref={playAreaRef}
           stagedCards={game.stagedCards}
           committedSets={game.committedSets}
+          hasGoneDown={game.player1HasGoneDown}
           onUnstageTap={game.unstageCard}
+          onAttachToSet={game.attachCardToSet}
           onLayout={measurePlayArea}
         />
       </View>
