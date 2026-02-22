@@ -4,7 +4,8 @@ export const CARD_HEIGHT = 100;
 export const CARD_BACK = require('@/assets/cards/card_back.png');
 
 // Metro bundler requires static require() calls — no dynamic imports
-export const CARD_IMAGES: Record<string, ReturnType<typeof require>> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const CARD_IMAGES: Record<string, any> = {
   Hearts_2: require('@/assets/cards/Hearts_2_black.png'),
   Hearts_3: require('@/assets/cards/Hearts_3_black.png'),
   Hearts_4: require('@/assets/cards/Hearts_4_black.png'),
@@ -75,7 +76,8 @@ export const DOUBLE_DECK_IDS: string[] = [
 ];
 
 // Resolve a double-deck ID (e.g. "Hearts_A_d1") back to its image
-export function getCardImage(id: string): ReturnType<typeof require> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function getCardImage(id: string): any {
   const base = id.replace(/_d[12]$/, '');
   return CARD_IMAGES[base];
 }
