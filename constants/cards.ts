@@ -1,5 +1,6 @@
 export const CARD_WIDTH = 70;
 export const CARD_HEIGHT = 100;
+export const HAND_FAN_SPREAD = 25; // px between each card's left edge in the fan
 
 export const CARD_BACK = require('@/assets/cards/card_back.png');
 

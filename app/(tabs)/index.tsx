@@ -1,60 +1,83 @@
 import { useCallback, useRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { DeckArea } from '@/components/deck-area';
 import { DraggablePlayerHand } from '@/components/draggable-player-hand';
 import { PlayArea } from '@/components/play-area';
 import { PlayerHand } from '@/components/player-hand';
+import { HAND_FAN_SPREAD } from '@/constants/cards';
 import { useGameState } from '@/hooks/use-game-state';
 
 type Rect = { x: number; y: number; width: number; height: number };
 
-function hits(rect: Rect, ax: number, ay: number) {
-  return ax >= rect.x && ax <= rect.x + rect.width && ay >= rect.y && ay <= rect.y + rect.height;
+function hits(rect: Rect, ax: number, ay: number, padding = 0) {
+  return (
+    ax >= rect.x - padding &&
+    ax <= rect.x + rect.width + padding &&
+    ay >= rect.y - padding &&
+    ay <= rect.y + rect.height + padding
+  );
 }
 
 export default function CardTable() {
   const game = useGameState();
 
-  // Refs for drop zone measurement
   const discardRef = useRef<View>(null);
   const playAreaRef = useRef<View>(null);
+  const handRef = useRef<View>(null);
   const discardRect = useRef<Rect>({ x: 0, y: 0, width: 0, height: 0 });
   const playAreaRect = useRef<Rect>({ x: 0, y: 0, width: 0, height: 0 });
+  const handRect = useRef<Rect>({ x: 0, y: 0, width: 0, height: 0 });
 
   const measureDiscard = useCallback(() => {
-    discardRef.current?.measureInWindow((x, y, w, h) => {
-      discardRect.current = { x, y, width: w, height: h };
-    });
+    setTimeout(() => {
+      discardRef.current?.measureInWindow((x, y, w, h) => {
+        discardRect.current = { x, y, width: w, height: h };
+      });
+    }, 50);
   }, []);
 
   const measurePlayArea = useCallback(() => {
-    playAreaRef.current?.measureInWindow((x, y, w, h) => {
-      playAreaRect.current = { x, y, width: w, height: h };
-    });
+    setTimeout(() => {
+      playAreaRef.current?.measureInWindow((x, y, w, h) => {
+        playAreaRect.current = { x, y, width: w, height: h };
+      });
+    }, 50);
+  }, []);
+
+  const measureHand = useCallback(() => {
+    setTimeout(() => {
+      handRef.current?.measureInWindow((x, y, w, h) => {
+        handRect.current = { x, y, width: w, height: h };
+      });
+    }, 50);
   }, []);
 
   const handleDrop = useCallback(
     (cardId: string, absX: number, absY: number) => {
       if (hits(playAreaRect.current, absX, absY)) {
         game.stageCard(cardId);
-      } else if (hits(discardRect.current, absX, absY)) {
+      } else if (hits(discardRect.current, absX, absY, 20)) {
         game.discardCard(cardId);
+      } else {
+        // Reorder within hand based on drop X position
+        const toIndex = Math.max(
+          0,
+          Math.round((absX - handRect.current.x) / HAND_FAN_SPREAD),
+        );
+        game.reorderHand(cardId, toIndex);
       }
-      // Otherwise: card snaps back to hand (handled by draggable card animation)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [game.stageCard, game.discardCard],
+    [game.stageCard, game.discardCard, game.reorderHand],
   );
 
   const phaseLabel =
     game.currentPlayer === 'p1'
       ? game.phase === 'pick'
         ? 'Your turn — pick a card'
-        : game.phase === 'play'
-          ? 'Play sets or discard a card'
-          : 'Discard a card to end your turn'
+        : 'Play sets or discard a card'
       : "Player 2's turn";
 
   return (
@@ -87,11 +110,16 @@ export default function CardTable() {
         />
       </View>
 
-      {/* Player 1 — bottom, draggable */}
-      <View style={styles.bottomHand}>
+      {/* Sort button + Player 1 hand */}
+      <View style={styles.bottomArea}>
+        <TouchableOpacity onPress={game.sortHand} style={styles.sortButton} activeOpacity={0.7}>
+          <Text style={styles.sortLabel}>Sort</Text>
+        </TouchableOpacity>
         <DraggablePlayerHand
+          ref={handRef}
           cards={game.player1Hand}
           onDrop={handleDrop}
+          onLayout={measureHand}
         />
       </View>
     </GestureHandlerRootView>
@@ -122,9 +150,21 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     gap: 12,
   },
-  bottomHand: {
+  bottomArea: {
     alignItems: 'center',
     paddingBottom: 20,
+    gap: 8,
     overflow: 'visible',
+  },
+  sortButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 5,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+  },
+  sortLabel: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });

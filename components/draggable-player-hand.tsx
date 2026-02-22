@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { memo } from 'react';
+import { forwardRef, memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -9,15 +9,15 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import { CARD_BACK, CARD_HEIGHT, CARD_WIDTH, getCardImage } from '@/constants/cards';
+import { CARD_BACK, CARD_HEIGHT, CARD_WIDTH, HAND_FAN_SPREAD, getCardImage } from '@/constants/cards';
 
-const FAN_SPREAD = 25;
 const MAX_ROTATION = 18;
 const ARC_LIFT = 14;
 
 interface CardProps {
   id: string;
-  image: ReturnType<typeof require>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  image: any;
   fanLeft: number;
   fanTop: number;
   rotation: number;
@@ -47,7 +47,6 @@ const DraggableCard = memo(function DraggableCard({
       startTy.value = ty.value;
       dragging.value = true;
       scale.value = withSpring(1.12, { damping: 15 });
-      // Offset so finger is near top-center of card
       tx.value = startTx.value + e.translationX;
       ty.value = startTy.value + e.translationY;
     })
@@ -88,16 +87,25 @@ interface HandProps {
   cards: string[];
   faceDown?: boolean;
   onDrop: (cardId: string, absX: number, absY: number) => void;
+  onLayout?: () => void;
 }
 
-export function DraggablePlayerHand({ cards, faceDown = false, onDrop }: HandProps) {
+export const DraggablePlayerHand = forwardRef<View, HandProps>(function DraggablePlayerHand(
+  { cards, faceDown = false, onDrop, onLayout },
+  ref,
+) {
   const count = cards.length;
   if (count === 0) return null;
-  const containerWidth = (count - 1) * FAN_SPREAD + CARD_WIDTH;
+  const containerWidth = (count - 1) * HAND_FAN_SPREAD + CARD_WIDTH;
   const containerHeight = CARD_HEIGHT + ARC_LIFT;
 
   return (
-    <View style={[styles.container, { width: containerWidth, height: containerHeight }]}>
+    <View
+      ref={ref}
+      collapsable={false}
+      style={[styles.container, { width: containerWidth, height: containerHeight }]}
+      onLayout={onLayout}
+    >
       {cards.map((id, i) => {
         const ratio = count > 1 ? i / (count - 1) : 0.5;
         const rotation = (ratio - 0.5) * MAX_ROTATION * 2;
@@ -108,7 +116,7 @@ export function DraggablePlayerHand({ cards, faceDown = false, onDrop }: HandPro
             key={id}
             id={id}
             image={image}
-            fanLeft={i * FAN_SPREAD}
+            fanLeft={i * HAND_FAN_SPREAD}
             fanTop={ARC_LIFT - lift}
             rotation={rotation}
             zBase={i}
@@ -118,7 +126,7 @@ export function DraggablePlayerHand({ cards, faceDown = false, onDrop }: HandPro
       })}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {

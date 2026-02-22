@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
 import { DOUBLE_DECK_IDS } from '@/constants/cards';
-import { findValidSets } from '@/utils/card-utils';
+import { RANK_ORDER, findValidSets, parseCard } from '@/utils/card-utils';
+
+const SUIT_ORDER: Record<string, number> = { Hearts: 0, Diamonds: 1, Clubs: 2, Spades: 3 };
 
 export type Phase = 'pick' | 'play' | 'discard';
 export type Player = 'p1' | 'p2';
@@ -79,7 +81,6 @@ export function useGameState() {
         ...s,
         player1Hand: s.player1Hand.filter((c) => c !== id),
         stagedCards: [...s.stagedCards, id],
-        phase: 'discard', // once a card is staged, player must now discard
       };
     });
   }
@@ -93,8 +94,6 @@ export function useGameState() {
         ...s,
         stagedCards: remaining,
         player1Hand: [...s.player1Hand, id],
-        // if no more staged cards and we were in discard phase, allow play again
-        phase: remaining.length === 0 ? 'play' : s.phase,
       };
     });
   }
@@ -120,6 +119,33 @@ export function useGameState() {
     });
   }
 
+  function sortHand() {
+    setState((s) => {
+      const sorted = [...s.player1Hand].sort((a, b) => {
+        const ca = parseCard(a);
+        const cb = parseCard(b);
+        if (!ca && !cb) return 0;
+        if (!ca) return 1; // jokers last
+        if (!cb) return -1;
+        const suitDiff = (SUIT_ORDER[ca.suit] ?? 4) - (SUIT_ORDER[cb.suit] ?? 4);
+        if (suitDiff !== 0) return suitDiff;
+        return (RANK_ORDER[ca.rank] ?? 0) - (RANK_ORDER[cb.rank] ?? 0);
+      });
+      return { ...s, player1Hand: sorted };
+    });
+  }
+
+  function reorderHand(cardId: string, toIndex: number) {
+    setState((s) => {
+      const from = s.player1Hand.indexOf(cardId);
+      if (from === -1) return s;
+      const newHand = [...s.player1Hand];
+      newHand.splice(from, 1);
+      newHand.splice(Math.max(0, Math.min(newHand.length, toIndex)), 0, cardId);
+      return { ...s, player1Hand: newHand };
+    });
+  }
+
   function redeal() {
     setState(dealInitialState());
   }
@@ -138,6 +164,8 @@ export function useGameState() {
     stageCard,
     unstageCard,
     discardCard,
+    sortHand,
+    reorderHand,
     redeal,
   };
 }
