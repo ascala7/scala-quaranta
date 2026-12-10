@@ -1,0 +1,241 @@
+import Testing
+@testable import ScalaEngine
+
+private func c(_ s: String) -> Card { Card.parse(s)[0] }
+private func meld(_ s: String) -> Meld {
+    Meld.interpretations(of: Card.parse(s)).max { $0.points < $1.points }!
+}
+
+/// A two-player position in the play phase for seat 0.
+private func position(hand: String, opened: Bool = false, table: [Meld] = [],
+                      turnNumber: Int = 10, stock: [Card]? = nil, discards: [Card]? = nil) -> GameState {
+    let mine = Card.parse(hand)
+    let used = Set(mine + table.flatMap(\.cards))
+    let rest = Card.fullDeck.filter { !used.contains($0) }
+    return GameState(
+        players: [.init(hand: mine, hasOpened: opened), .init(hand: Array(rest.prefix(13)))],
+        stock: stock ?? Array(rest.dropFirst(14)),
+        discardPile: discards ?? [rest[13]],
+        table: table, current: 0, phase: .play, turnNumber: turnNumber)
+}
+
+@Suite struct GameStateTests {
+    @Test(arguments: 2...4) func dealConservesCards(players: Int) {
+        let g = GameState.deal(playerCount: players, seed: 1)
+        #expect(g.players.allSatisfy { $0.hand.count == 13 })
+        #expect(g.discardPile.count == 1)
+        #expect(g.stock.count == 108 - 13 * players - 1)
+        #expect(allCards(g).sorted() == Card.fullDeck.sorted())
+        #expect(g.phase == .draw)
+    }
+
+    @Test func dealIsDeterministic() {
+        #expect(GameState.deal(playerCount: 3, seed: 9) == GameState.deal(playerCount: 3, seed: 9))
+        #expect(GameState.deal(playerCount: 3, seed: 9) != GameState.deal(playerCount: 3, seed: 10))
+    }
+
+    @Test func unopenedPlayerMustDrawFromStock() throws {
+        // A deal whose face-up card doesn't make an opening possible.
+        let g = (UInt64(0)..<100).lazy.map { GameState.deal(playerCount: 2, seed: $0) }.first { !$0.canDrawDiscard }!
+        #expect(throws: RuleViolation.mustOpenBeforeDrawingDiscard) { try g.applying(.drawDiscard) }
+        let next = try g.applying(.drawStock)
+        #expect(next.currentPlayer.hand.count == 14)
+        #expect(next.phase == .play)
+        #expect(throws: RuleViolation.wrongPhase) { try next.applying(.drawStock) }
+    }
+
+    @Test func openingNeedsFortyPoints() throws {
+        let g = position(hand: "8C 9C JK 5D 5H 5S 2H 3D")
+        #expect(throws: RuleViolation.openingTooLow(points: 15)) { try g.applying(.meld([meld("5D 5H 5S")])) }
+        // Rules example: Joker-♣9-♣8 (joker = ♣10) + three 5s = 42.
+        let opened = try g.applying(.meld([meld("8C 9C JK"), meld("5D 5H 5S")]))
+        #expect(opened.currentPlayer.hasOpened)
+        #expect(opened.table.count == 2)
+        #expect(opened.currentPlayer.hand.sorted() == Card.parse("2H 3D").sorted())
+        if case .melded(_, _, let opening) = opened.history.last { #expect(opening) } else { Issue.record() }
+    }
+
+    @Test func extendingRequiresOpening() throws {
+        let run = meld("5S 6S 7S")
+        let unopened = position(hand: "8S 2C 3D", table: [run])
+        let ext = Action.extend(meldIndex: 0, card: c("8S"), result: run.adding(c("8S"), at: .high)!)
+        #expect(throws: RuleViolation.mustOpenFirst) { try unopened.applying(ext) }
+        let opened = position(hand: "8S 2C 3D", opened: true, table: [run])
+        let next = try opened.applying(ext)
+        #expect(next.table[0].count == 4)
+        #expect(opened.tableActions.count == 1)
+    }
+
+    @Test func unopenedDiscardRestrictions() throws {
+        let g = position(hand: "8S JK 2C KD", table: [meld("5S 6S 7S")])
+        #expect(Set(g.legalDiscards) == Set(Card.parse("2C KD")))
+        #expect(throws: RuleViolation.cannotDiscardJokerBeforeOpening) { try g.applying(.discard(.joker())) }
+        #expect(throws: RuleViolation.cannotDiscardPlayableBeforeOpening(c("8S"))) { try g.applying(.discard(c("8S"))) }
+        _ = try g.applying(.discard(c("2C")))
+        // Once opened, anything goes.
+        #expect(position(hand: "8S JK 2C KD", opened: true, table: [meld("5S 6S 7S")]).legalDiscards.count == 4)
+    }
+
+    @Test func discardBansFallBackWhenEverythingIsBanned() throws {
+        let g = position(hand: "8S JK", table: [meld("5S 6S 7S")])
+        #expect(g.legalDiscards.count == 2)
+        _ = try g.applying(.discard(.joker()))
+    }
+
+    /// Seat 0 to draw, not yet opened, with `top` on the discard pile.
+    private func drawPosition(hand: String, top: String) -> GameState {
+        let mine = Card.parse(hand), topCard = c(top)
+        let rest = Card.fullDeck.filter { !mine.contains($0) && $0 != topCard }
+        return GameState(players: [.init(hand: mine), .init(hand: Array(rest.prefix(13)))],
+                         stock: Array(rest.dropFirst(13)), discardPile: [topCard], table: [],
+                         current: 0, phase: .draw)
+    }
+
+    @Test func unopenedMayTakeDiscardOnlyToOpenWithIt() throws {
+        // K♣ completes K-K-K (30) which, with 9-9-9 (27), opens. Q-Q-Q + 9-9-9 would open anyway.
+        let g = drawPosition(hand: "KS KD 9H 9C 9D QH QD QS 2C 5D 7H 4S JC", top: "KC")
+        #expect(g.canDrawDiscard)
+        var next = try g.applying(.drawDiscard)
+        #expect(next.mustOpenWith == c("KC"))
+        #expect(throws: RuleViolation.mustOpenWithDiscardCard(c("KC"))) { try next.applying(.discard(c("2C"))) }
+        #expect(throws: RuleViolation.mustOpenWithDiscardCard(c("KC"))) {
+            try next.applying(.meld([meld("9H 9C 9D"), meld("QH QD QS")]))
+        }
+        try next.apply(.meld([meld("KS KD KC"), meld("9H 9C 9D")]))
+        #expect(next.mustOpenWith == nil)
+        try next.apply(.discard(c("2C")))
+
+        // A card that doesn't make an opening possible can't be taken.
+        let useless = drawPosition(hand: "KS KD 9H 9C 9D QH QD QS 2C 5D 7H 4S JC", top: "3H")
+        #expect(!useless.canDrawDiscard)
+        #expect(throws: RuleViolation.mustOpenBeforeDrawingDiscard) { try useless.applying(.drawDiscard) }
+    }
+
+    @Test func openingWithDiscardMustLeaveACardToDiscard() {
+        // K-K-K + 9-9-9 = 57 uses every card: nothing left to discard, and 9-9-9 alone is short.
+        #expect(!drawPosition(hand: "KS KD 9H 9C 9D", top: "KC").canDrawDiscard)
+        #expect(drawPosition(hand: "KS KD 9H 9C 9D 2C", top: "KC").canDrawDiscard)
+    }
+
+    @Test func solverOpeningCanBeForcedToIncludeACard() {
+        let cards = Card.parse("QH QD QS 9H 9C 9D 5S 6S JK")
+        let p = MeldSolver.bestOpening(cards, including: c("5S"))!
+        #expect(p.melds.contains { $0.cards.contains(c("5S")) })
+        #expect(p.meldPoints >= 40)
+        #expect(MeldSolver.bestOpening(Card.parse("QH QD QS 9H 9C 9D 2C"), including: c("2C")) == nil)
+    }
+
+    @Test func cannotDiscardCardJustTakenFromDiscardPile() throws {
+        var g = position(hand: "2C 3D 9H", opened: true, discards: [c("KS")])
+        g.phase = .draw
+        let next = try g.applying(.drawDiscard)
+        #expect(next.takenFromDiscard == c("KS"))
+        #expect(throws: RuleViolation.cannotDiscardCardTakenFromDiscard) { try next.applying(.discard(c("KS"))) }
+        #expect(!next.view(for: 1).history.isEmpty)
+    }
+
+    @Test func canCloseOnFirstTurn() throws {
+        // Seat 0's very first turn: meld everything but one card, then discard it to close.
+        var g = position(hand: "5S 6S 7S 8S 2C", opened: false, turnNumber: 0)
+        #expect(throws: RuleViolation.openingTooLow(points: 26)) { try g.applying(.meld([meld("5S 6S 7S 8S")])) }
+        g = position(hand: "KS QS JS 10S 2C", turnNumber: 0)
+        try g.apply(.meld([meld("KS QS JS 10S")]))
+        #expect(g.currentPlayer.hand == [c("2C")])
+        try g.apply(.discard(c("2C")))
+        #expect(g.winner == 0)
+    }
+
+    @Test func closingWinsTheGame() throws {
+        let g = position(hand: "5S 6S 7S 8S 2C", opened: true)
+        var next = try g.applying(.meld([meld("5S 6S 7S 8S")]))
+        try next.apply(.discard(c("2C")))
+        #expect(next.winner == 0)
+        #expect(next.history.last == .closed(player: 0))
+        #expect(throws: RuleViolation.gameOver) { try next.applying(.drawStock) }
+    }
+
+    @Test func meldMustKeepACardEvenWhenOpening() {
+        let g = position(hand: "KC KD KH QS QH QD JC JD JH")
+        let all = [meld("KC KD KH"), meld("QS QH QD"), meld("JC JD JH")]
+        #expect(throws: RuleViolation.mustKeepCardToDiscard) { try g.applying(.meld(all)) }
+    }
+
+    @Test func jokerSwap() throws {
+        let table = [Meld.run(suit: .spades, start: 6, cards: [.joker()] + Card.parse("7S 8S"))!]
+        let g = position(hand: "6S 2C", opened: true, table: table)
+        #expect(g.tableActions.contains(.swapJoker(meldIndex: 0, card: c("6S"))))
+        let next = try g.applying(.swapJoker(meldIndex: 0, card: c("6S")))
+        #expect(next.currentPlayer.hand.contains(.joker()))
+        #expect(next.table[0].jokerCount == 0)
+        #expect(throws: RuleViolation.mustOpenFirst) {
+            try position(hand: "6S 2C", table: table).applying(.swapJoker(meldIndex: 0, card: c("6S")))
+        }
+    }
+
+    @Test func drawingLastStockCardReshufflesDiscards() throws {
+        let rest = Card.fullDeck.filter { !$0.isJoker }
+        var g = position(hand: "2C 3D", stock: [rest[40]], discards: Array(rest[30..<35]))
+        g.phase = .draw
+        let next = try g.applying(.drawStock)
+        #expect(next.stock.count == 5)
+        #expect(next.discardPile.isEmpty)
+        #expect(next.history.last == .reshuffled(cardCount: 5))
+        #expect(!next.canDrawDiscard)
+    }
+
+    @Test func playerViewHidesOpponents() {
+        let g = GameState.deal(playerCount: 3, seed: 5)
+        let v = g.view(for: 1)
+        #expect(v.hand == g.players[1].hand)
+        #expect(v.opponents.map(\.seat) == [0, 2])
+        #expect(v.opponents.allSatisfy { $0.handCount == 13 })
+        #expect(v.stockCount == g.stock.count)
+    }
+
+    @Test func randomBotsPlayLegalGamesToCompletion() throws {
+        var winners = 0
+        for seed in UInt64(0)..<60 {
+            var rng = SeededRNG(seed: seed &* 7919)
+            var g = GameState.deal(playerCount: Int(seed % 3) + 2, seed: seed)
+            var turns = 0
+            while !g.isFinished && turns < 3000 {
+                try RandomBot.playTurn(&g, rng: &rng)
+                #expect(allCards(g).count == 108)
+                #expect(Set(allCards(g)).count == 108)
+                turns += 1
+            }
+            if g.winner != nil { winners += 1 }
+        }
+        #expect(winners >= 50, "only \(winners)/60 games reached a close")
+    }
+}
+
+func allCards(_ g: GameState) -> [Card] {
+    g.players.flatMap(\.hand) + g.stock + g.discardPile + g.table.flatMap(\.cards)
+}
+
+/// Plays sensible-but-random legal turns; also a smoke test that rules never deadlock a player.
+enum RandomBot {
+    static func playTurn(_ g: inout GameState, rng: inout SeededRNG) throws {
+        try g.apply(g.canDrawDiscard && Bool.random(using: &rng) ? .drawDiscard : .drawStock)
+        guard !g.isFinished else { return }
+
+        let hand = g.currentPlayer.hand
+        if let must = g.mustOpenWith {
+            try g.apply(.meld(TurnRules.opening(using: must, hand: hand)!))
+        }
+        var melds = g.currentPlayer.hasOpened
+            ? MeldSolver.solve(hand).melds
+            : MeldSolver.bestOpening(hand)?.melds ?? []
+        // Drop melds until the hand keeps enough cards (and an opening still reaches 40).
+        while !melds.isEmpty {
+            if let next = try? g.applying(.meld(melds)) { g = next; break }
+            melds.removeLast()
+        }
+        for _ in 0..<3 {
+            guard let action = g.tableActions.randomElement(using: &rng) else { break }
+            try g.apply(action)
+        }
+        try g.apply(.discard(g.legalDiscards.randomElement(using: &rng)!))
+    }
+}

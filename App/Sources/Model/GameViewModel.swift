@@ -1,0 +1,433 @@
+import Foundation
+import Observation
+import SwiftUI
+import ScalaEngine
+
+struct AILogEntry: Identifiable, Hashable {
+    let id = UUID()
+    let seat: Int
+    let player: String
+    let lines: [String]
+}
+
+enum HandSort: String, CaseIterable {
+    case suit, rank
+
+    mutating func toggle() { self = self == .suit ? .rank : .suit }
+
+    func sorted(_ cards: [Card]) -> [Card] {
+        switch self {
+        case .suit:
+            return cards.sorted()
+        case .rank:
+            return cards.sorted { a, b in
+                let ka = a.face.map { ($0.rank.rawValue, $0.suit.rawValue) } ?? (99, 0)
+                let kb = b.face.map { ($0.rank.rawValue, $0.suit.rawValue) } ?? (99, 0)
+                return ka != kb ? ka < kb : a.id < b.id
+            }
+        }
+    }
+}
+
+/// Something a computer did that's easy to miss, shown in a banner for a few seconds.
+struct Announcement: Identifiable, Equatable {
+    let id = UUID()
+    let seat: Int
+    let text: String
+    var card: Card?
+}
+
+/// A joker (or ace) can be placed more than one way: the player picks which.
+struct MeldChoice: Identifiable {
+    enum Purpose { case stage, extend(meldIndex: Int, card: Card) }
+
+    let id = UUID()
+    let title: String
+    let purpose: Purpose
+    let options: [Meld]
+
+    static func label(_ meld: Meld) -> String {
+        zip(meld.cards, meld.represents).map { card, face in
+            card.isJoker ? "🃏=\(face)" : card.description
+        }.joined(separator: " ") + "  ·  \(meld.points) pts"
+    }
+}
+
+/// Bridges the pure engine to SwiftUI: owns the `GameState`, the human's in-progress choices
+/// (selection, melds staged but not yet laid down), and the AI turn loop.
+@Observable @MainActor
+final class GameViewModel {
+    let config: GameConfig
+    let human = 0
+    private(set) var state: GameState
+    private let policies: [Int: any TurnPolicy]
+
+    var selected: Set<Card> = []
+    /// Melds the human has assembled this turn but not yet laid down (they open together).
+    private(set) var staged: [Meld] = []
+    /// The last sort applied (the sort button alternates).
+    private(set) var handSort: HandSort = .suit
+    /// The human's own arrangement of their hand (drag to reorder). Cards not in it yet —
+    /// fresh draws, a joker won by a swap — show at the right end.
+    private(set) var handOrder: [Card] = []
+    /// Set when the human must choose how a joker (or ace) is placed.
+    var pendingChoice: MeldChoice?
+    /// Show the inline ticker with the latest AI decision trace.
+    var showReasoning: Bool
+    /// Full reasoning log sheet.
+    var showReasoningLog = false
+    private(set) var message: String?
+    private(set) var aiLog: [AILogEntry] = []
+    private(set) var thinkingSeat: Int?
+    /// Last thing each AI did, shown under its seat.
+    private(set) var lastMove: [Int: String] = [:]
+    /// Banner for notable computer moves (taking the discard).
+    private(set) var announcement: Announcement?
+    /// Computer players' names, by seat.
+    let names: [Int: String]
+
+    private var undoStack: [GameState] = []
+    private var rng: SeededRNG
+    private var aiTask: Task<Void, Never>?
+    private var messageTask: Task<Void, Never>?
+    private var announcementTask: Task<Void, Never>?
+
+    static let italianNames = ["Giulia", "Marco", "Chiara", "Luca", "Sofia", "Matteo", "Elena", "Paolo",
+                               "Giorgia", "Davide", "Bianca", "Enzo", "Rosa", "Franco", "Lucia", "Pietro",
+                               "Vittoria", "Salvo", "Carla", "Nino", "Teresa", "Gianni", "Alessia", "Rocco"]
+
+    init(config: GameConfig) {
+        self.config = config
+        showReasoning = config.showReasoning
+        state = GameState.deal(playerCount: config.playerCount, seed: config.seed,
+                               firstPlayer: Int(config.seed % UInt64(config.playerCount)))
+        rng = SeededRNG(seed: config.seed ^ 0x5CA1A)
+        var nameRNG = SeededRNG(seed: config.seed ^ 0xA0C1)
+        let picked = Self.italianNames.shuffled(using: &nameRNG)
+        names = Dictionary(uniqueKeysWithValues: (1..<config.playerCount).map { ($0, picked[$0 - 1]) })
+        var p: [Int: any TurnPolicy] = [:]
+        for seat in 1..<config.playerCount { p[seat] = config.difficulty.makePolicy() }
+        policies = p
+        prefill(turns: config.prefillTurns)
+        handOrder = HandSort.suit.sorted(state.players[human].hand)
+    }
+
+    // MARK: - Derived state
+
+    var isHumanTurn: Bool { state.current == human && !state.isFinished }
+    var me: GameState.Player { state.players[human] }
+    var stagedCards: Set<Card> { Set(staged.flatMap(\.cards)) }
+    var stagedPoints: Int { staged.reduce(0) { $0 + $1.points } }
+
+    /// The human's hand as displayed: their arrangement, minus staged cards, new cards last.
+    var hand: [Card] {
+        let staged = stagedCards
+        let inHand = Set(me.hand)
+        let arranged = Set(handOrder)
+        return handOrder.filter { inHand.contains($0) && !staged.contains($0) }
+            + me.hand.filter { !arranged.contains($0) && !staged.contains($0) }
+    }
+
+    /// Sorts the hand, alternating suit / rank on each call.
+    func sortHand() {
+        handSort.toggle()
+        handOrder = handSort.sorted(me.hand)
+    }
+
+    /// Moves `card` to position `index` of the displayed hand (drag to reorder).
+    func moveCard(_ card: Card, to index: Int) {
+        var display = hand
+        guard let from = display.firstIndex(of: card) else { return }
+        let target = min(max(index, 0), display.count - 1)
+        guard target != from else { return }
+        display.remove(at: from)
+        display.insert(card, at: target)
+        let staged = stagedCards
+        handOrder = display + me.hand.filter { staged.contains($0) }
+    }
+
+    var canUndo: Bool { isHumanTurn && state.phase == .play && !undoStack.isEmpty }
+
+    func name(of seat: Int) -> String { seat == human ? "You" : names[seat] ?? "Player \(seat)" }
+
+    /// Who laid each table meld (by table index), from the public history.
+    var meldOwners: [Int] {
+        state.history.flatMap { event -> [Int] in
+            if case .melded(let player, let melds, _) = event { Array(repeating: player, count: melds.count) } else { [] }
+        }
+    }
+
+    var prompt: String {
+        switch state.phase {
+        case .finished(let w):
+            return w == human ? "You closed — you win!" : w.map { "\(name(of: $0)) closed and wins." } ?? "No cards left — draw."
+        case _ where !isHumanTurn:
+            return "\(name(of: state.current)) is playing…"
+        case .draw:
+            if me.hasOpened { return "Draw from the stock or take the discard." }
+            if state.canDrawDiscard, let top = state.topDiscard {
+                return "Draw from the stock, or take the \(top) if you'll open with it."
+            }
+            return "Draw from the stock."
+        case .play:
+            if let must = state.mustOpenWith, staged.isEmpty {
+                return "You took the \(must): open with it this turn (or Undo)."
+            }
+            if !staged.isEmpty {
+                return me.hasOpened ? "Lay down your melds, or keep building."
+                    : "Opening: \(stagedPoints)/\(Rules.openingMinimum) points staged."
+            }
+            if selected.count >= 3 { return "Tap Meld to group the selected cards." }
+            if selected.count == 1 { return me.hasOpened ? "Discard it, or tap a table meld to add it." : "Tap the discard pile to discard it." }
+            return "Select cards to meld, or one card to discard."
+        }
+    }
+
+    // MARK: - Human actions
+
+    func toggle(_ card: Card) {
+        guard isHumanTurn, state.phase == .play else { return }
+        if selected.contains(card) { selected.remove(card) } else { selected.insert(card) }
+    }
+
+    func tapStock() {
+        guard isHumanTurn, state.phase == .draw else { return }
+        perform(.drawStock, undoable: false)
+    }
+
+    func tapDiscardPile() {
+        guard isHumanTurn else { return }
+        switch state.phase {
+        case .draw:
+            // Undoable: the card was face up, so taking it back reveals nothing.
+            perform(.drawDiscard)
+        case .play:
+            discardSelected()
+        default:
+            break
+        }
+    }
+
+    /// Groups the selected cards into a staged meld, asking how to place jokers if ambiguous.
+    func stageSelection() {
+        var options: [Meld] = []
+        for m in Meld.interpretations(of: Array(selected)) where !options.contains(m) { options.append(m) }
+        switch options.count {
+        case 0:
+            flash("Those cards don't form a set or sequence.")
+        case 1:
+            staged.append(options[0])
+            selected = []
+        default:
+            pendingChoice = MeldChoice(title: "What does the joker stand for?", purpose: .stage,
+                                       options: options.sorted { $0.points > $1.points })
+        }
+    }
+
+    func resolve(_ choice: MeldChoice, with meld: Meld) {
+        pendingChoice = nil
+        switch choice.purpose {
+        case .stage:
+            staged.append(meld)
+            selected = []
+        case .extend(let index, let card):
+            if perform(.extend(meldIndex: index, card: card, result: meld)) { selected = [] }
+        }
+    }
+
+    func cancelStaged() {
+        staged = []
+    }
+
+    func layDown() {
+        guard !staged.isEmpty else { return }
+        if perform(.meld(staged)) { staged = [] }
+    }
+
+    /// With one card selected: swap it for a joker on that meld if possible, else extend it.
+    func tapTableMeld(_ index: Int) {
+        guard isHumanTurn, state.phase == .play, state.table.indices.contains(index) else { return }
+        guard selected.count == 1, let card = selected.first else {
+            flash("Select one card from your hand first.")
+            return
+        }
+        let meld = state.table[index]
+        if meld.replacingJoker(with: card) != nil {
+            if perform(.swapJoker(meldIndex: index, card: card)) { selected = [] }
+        } else if !meld.additions(of: card).isEmpty {
+            let options = meld.additions(of: card)
+            if options.count == 1 {
+                if perform(.extend(meldIndex: index, card: card, result: options[0])) { selected = [] }
+            } else {
+                pendingChoice = MeldChoice(title: card.isJoker ? "Where does the joker go?" : "Where does \(card) go?",
+                                           purpose: .extend(meldIndex: index, card: card), options: options)
+            }
+        } else {
+            flash("\(card) doesn't fit that meld.")
+        }
+    }
+
+    func discardSelected() {
+        guard selected.count == 1, let card = selected.first else {
+            flash("Select exactly one card to discard.")
+            return
+        }
+        guard staged.isEmpty else {
+            flash("Lay down or cancel your staged melds first.")
+            return
+        }
+        if perform(.discard(card), undoable: false) {
+            selected = []
+            undoStack = []
+            runAI()
+        }
+    }
+
+    func undo() {
+        guard canUndo, let previous = undoStack.popLast() else { return }
+        state = previous
+        selected = []
+        staged = []
+    }
+
+    func dismissMessage() { message = nil }
+
+    @discardableResult
+    private func perform(_ action: Action, undoable: Bool = true) -> Bool {
+        do {
+            let next = try state.applying(action)
+            if undoable { undoStack.append(state) }
+            state = next
+            message = nil
+            return true
+        } catch {
+            flash(error.description.prefix(1).uppercased() + error.description.dropFirst() + ".")
+            return false
+        }
+    }
+
+    private func flash(_ text: String) {
+        message = text
+        messageTask?.cancel()
+        messageTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            self?.message = nil
+        }
+    }
+
+    private func announce(_ a: Announcement) {
+        withAnimation(.snappy) { announcement = a }
+        announcementTask?.cancel()
+        announcementTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3.5))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut) { self?.announcement = nil }
+        }
+    }
+
+    func dismissAnnouncement() { announcement = nil }
+
+    // MARK: - AI turns
+
+    func start() {
+        if !isHumanTurn { runAI() }
+    }
+
+    func stop() {
+        aiTask?.cancel()
+        messageTask?.cancel()
+        announcementTask?.cancel()
+    }
+
+    private func runAI() {
+        aiTask?.cancel()
+        aiTask = Task { [weak self] in
+            while let self, !Task.isCancelled, !self.state.isFinished, self.state.current != self.human {
+                await self.playAITurn(seat: self.state.current)
+            }
+            self?.thinkingSeat = nil
+        }
+    }
+
+    private func playAITurn(seat: Int) async {
+        guard let policy = policies[seat] else { return }
+        thinkingSeat = seat
+        try? await Task.sleep(for: config.aiStepDelay)
+
+        let draw = await decide(policy, seat: seat, drawing: true)
+        let taken = draw.actions == [.drawDiscard] ? state.topDiscard : nil
+        apply(draw, seat: seat, policy: policy)
+        guard !state.isFinished, !Task.isCancelled else { return }
+        if let taken {
+            // Easy to miss at full speed: announce it and give the human time to see it.
+            announce(Announcement(seat: seat, text: "\(name(of: seat)) took the \(taken) from the discard pile", card: taken))
+            try? await Task.sleep(for: config.aiStepDelay * 3)
+        }
+        try? await Task.sleep(for: config.aiStepDelay)
+
+        let play = await decide(policy, seat: seat, drawing: false)
+        for action in play.actions {
+            guard !Task.isCancelled else { return }
+            apply(Decision(actions: [action], trace: []), seat: seat, policy: policy)
+            if case .discard = action {} else { try? await Task.sleep(for: config.aiStepDelay) }
+        }
+        aiLog.append(AILogEntry(seat: seat, player: "\(name(of: seat)) (\(policy.name))", lines: draw.trace + play.trace))
+        if aiLog.count > 60 { aiLog.removeFirst(aiLog.count - 60) }
+        lastMove[seat] = ([taken.map { "took \($0)" } ?? "drew"] + play.actions.map(Self.shortDescription))
+            .joined(separator: " · ")
+    }
+
+    /// Runs the (possibly expensive) policy off the main actor.
+    private func decide(_ policy: any TurnPolicy, seat: Int, drawing: Bool) async -> Decision {
+        let view = state.view(for: seat)
+        let rngIn = rng
+        let (decision, rngOut) = await Task.detached(priority: .userInitiated) {
+            var r = rngIn
+            let d = drawing ? policy.draw(view, rng: &r) : policy.play(view, rng: &r)
+            return (d, r)
+        }.value
+        rng = rngOut
+        return decision
+    }
+
+    private func apply(_ decision: Decision, seat: Int, policy: any TurnPolicy) {
+        for action in decision.actions {
+            do {
+                // Animated, so cards visibly travel between hands, piles and the table.
+                try withAnimation(.easeInOut(duration: 0.45)) { try state.apply(action) }
+            } catch {
+                // A policy emitting an illegal move is a bug; keep the game alive regardless.
+                assertionFailure("\(policy.name) illegal move \(action): \(error)")
+                if state.phase == .play, let card = state.legalDiscards.first { try? state.apply(.discard(card)) }
+                if state.phase == .draw { try? state.apply(.drawStock) }
+                return
+            }
+        }
+    }
+
+    private static func shortDescription(_ action: Action) -> String {
+        switch action {
+        case .drawStock: "drew"
+        case .drawDiscard: "took discard"
+        case .meld(let ms): "laid \(ms.count) meld\(ms.count == 1 ? "" : "s")"
+        case .extend(_, let c, _): "added \(c)"
+        case .swapJoker(_, let c): "swapped \(c) for 🃏"
+        case .discard(let c): "discarded \(c)"
+        }
+    }
+
+    /// Plays turns for every seat with Medium (fast) without animation, then advances to the
+    /// human's next draw. Runs synchronously at launch — for demos and layout screenshots only.
+    private func prefill(turns: Int) {
+        guard turns > 0 else { return }
+        let policy = MediumPolicy()
+        var r = rng
+        var played = 0
+        while !state.isFinished, played < turns || state.current != human {
+            guard (try? AIDriver.playTurn(&state, policy: policy, rng: &r)) != nil else { break }
+            played += 1
+        }
+        rng = r
+    }
+}

@@ -1,50 +1,30 @@
-# Welcome to your Expo app 👋
+# Scala Quaranta
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Scala 40, the Italian rummy game, as a native iPhone app (SwiftUI): you against one to three
+computer opponents at Easy, Medium or Hard.
 
-## Get started
+- [Game rules](GAME_RULES.md)
+- [Requirements](REQUIREMENTS.md)
+- [How the computer players work, and how they were tested](docs/AI.md)
 
-1. Install dependencies
+## Layout
 
-   ```bash
-   npm install
-   ```
+- `Engine/`: Swift package with all game rules and AI. Pure Swift, no UI; tested with `swift test`.
+- `App/`: the SwiftUI app, a thin layer over the engine. The Xcode project is generated with XcodeGen.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+brew install xcodegen          # once
+cd App && xcodegen generate && open App.xcodeproj
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Pick the **App** scheme and an iPhone simulator (or your phone), then press ⌘R.
 
-## Learn more
+## Test it
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+cd Engine && swift test        # rules, solver and AI
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+UI tests: ⌘U in Xcode.

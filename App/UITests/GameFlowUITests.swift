@@ -1,0 +1,179 @@
+import XCTest
+
+@MainActor
+final class GameFlowUITests: XCTestCase {
+    override func setUp() async throws { continueAfterFailure = false }
+
+    private func waitForOurDraw(_ prompt: XCUIElement, timeout: TimeInterval) {
+        let exp = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH 'Draw'"), object: prompt)
+        XCTAssertEqual(XCTWaiter.wait(for: [exp], timeout: timeout), .completed, "never got our turn back")
+    }
+
+    func testSplashToSetupToTable() {
+        let app = XCUIApplication()
+        app.launch()
+        // The splash advances by itself after ~2 s (or on tap).
+        let start = app.buttons["setup.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["stock"].waitForExistence(timeout: 5))
+    }
+
+    /// Draw, select a card, discard it, and get the turn back after the computer plays.
+    func testHumanTurnRoundTrip() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-autostart", "YES", "-players", "2", "-difficulty", "easy",
+                               "-seed", "2", "-fastAI", "YES", "-showReasoning", "YES"]
+        app.launch()
+        let stock = app.descendants(matching: .any)["stock"]
+        XCTAssertTrue(stock.waitForExistence(timeout: 5))
+        let prompt = app.staticTexts["prompt"]
+        XCTAssertTrue(prompt.waitForExistence(timeout: 10))
+        // Wait for our turn (the computer may start).
+        waitForOurDraw(prompt, timeout: 20)
+
+        stock.tap()
+        let hand = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'hand.card.'"))
+        XCTAssertEqual(hand.count, 14)
+        // Tap the right-most card (fully visible) and discard it.
+        hand.element(boundBy: hand.count - 1).tap()
+        app.buttons["button.discard"].tap()
+
+        // Either an unopened-discard rule toast appears (then pick another card) or play moves on.
+        if app.staticTexts["toast"].waitForExistence(timeout: 1) {
+            app.staticTexts["toast"].tap()
+            hand.element(boundBy: hand.count - 1).tap()
+            hand.element(boundBy: 0).tap()
+            app.buttons["button.discard"].tap()
+        }
+        waitForOurDraw(prompt, timeout: 30)
+        XCTAssertEqual(hand.count, 13)
+        // The computer's reasoning is shown and opens the full log.
+        let ticker = app.buttons["reasoning.ticker"]
+        XCTAssertTrue(ticker.waitForExistence(timeout: 5))
+        ticker.tap()
+        XCTAssertTrue(app.navigationBars["AI reasoning"].waitForExistence(timeout: 5))
+    }
+
+    /// Seed 94: after drawing, the hand opens with exactly 40 — 3♦3♥3♠ (9) + Q♥K♥A♥ (31).
+    func testOpeningNeedsFortyAndCanBeUndone() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-autostart", "YES", "-players", "2", "-seed", "94", "-fastAI", "YES"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["stock"].waitForExistence(timeout: 5))
+        any["stock"].tap()
+
+        // Cards overlap: tap each one's visible left strip, as a person would.
+        func select(_ ids: [Int]) {
+            ids.forEach { any["hand.card.\($0)"].coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.3)).tap() }
+        }
+        let hand = any.matching(NSPredicate(format: "identifier BEGINSWITH 'hand.card.'"))
+        XCTAssertEqual(hand.count, 14)
+
+        // The set alone is only 9 points: the engine refuses to open.
+        select([15, 80, 93])
+        app.buttons["button.meld"].tap()
+        app.buttons["button.layDown"].tap()
+        XCTAssertTrue(app.staticTexts["toast"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["toast"].label.contains("need 40"))
+
+        // Add the run: 40 points opens.
+        select([89, 38, 78])
+        app.buttons["button.meld"].tap()
+        XCTAssertTrue(app.buttons["button.layDown"].label.contains("40"))
+        // Lift one card to show selection, record the screen, then put it back.
+        let first = hand.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.3))
+        first.tap()
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "staged-opening"
+        shot.lifetime = .keepAlways
+        add(shot)
+        first.tap()
+        app.buttons["button.layDown"].tap()
+        XCTAssertTrue(any["table.meld.0"].waitForExistence(timeout: 2))
+        XCTAssertTrue(any["table.meld.1"].exists)
+        XCTAssertEqual(hand.count, 8)
+
+        // Undo puts the cards back in hand.
+        app.buttons["button.undo"].tap()
+        XCTAssertFalse(any["table.meld.0"].waitForExistence(timeout: 1))
+        XCTAssertEqual(hand.count, 14)
+    }
+
+    private func launchSeeded(_ seed: Int) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-autostart", "YES", "-players", "2", "-seed", "\(seed)", "-fastAI", "YES"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["stock"].waitForExistence(timeout: 8))
+        return app
+    }
+
+    private func handCards(_ app: XCUIApplication) -> [XCUIElement] {
+        let q = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'hand.card.'"))
+        return (0..<q.count).map { q.element(boundBy: $0) }.sorted { $0.frame.minX < $1.frame.minX }
+    }
+
+    /// Seed 0: 5♥ 6♥ + joker — the joker can be the 4♥ or the 7♥, so the player is asked.
+    func testAmbiguousJokerAsksThePlayer() {
+        let app = launchSeeded(0)
+        let any = app.descendants(matching: .any)
+        any["stock"].tap()
+        for id in [82, 83, 107] {
+            any["hand.card.\(id)"].coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.3)).tap()
+        }
+        app.buttons["button.meld"].tap()
+
+        let high = app.buttons["choice.0"].firstMatch, low = app.buttons["choice.1"].firstMatch
+        XCTAssertTrue(high.waitForExistence(timeout: 3))
+        XCTAssertTrue(high.label.contains("🃏=7♥"), high.label)
+        XCTAssertTrue(low.label.contains("🃏=4♥"), low.label)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "joker-choice"
+        shot.lifetime = .keepAlways
+        add(shot)
+        low.tap()
+        let prompt = app.staticTexts["prompt"]
+        XCTAssertTrue(prompt.label.contains("15/40"), prompt.label)   // 4+5+6
+    }
+
+    /// Dragging the left-most card to the right end moves it there.
+    func testDragReordersHand() {
+        let app = launchSeeded(94)
+        app.descendants(matching: .any)["stock"].tap()
+        let before = handCards(app)
+        XCTAssertEqual(before.count, 14)
+        let moved = before[0].identifier
+        before[0].coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.3))
+            .press(forDuration: 0.1, thenDragTo: before[13].coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)))
+        let after = handCards(app)
+        XCTAssertEqual(after.count, 14)
+        XCTAssertEqual(after.last?.identifier, moved, "dragged card should end up right-most")
+        XCTAssertNotEqual(after.first?.identifier, moved)
+    }
+
+    /// Seed 0 after 10 pre-played turns: you draw a joker and discard it; the computer takes it,
+    /// which is announced with the card.
+    func testComputerTakingDiscardIsAnnounced() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-autostart", "YES", "-players", "2", "-seed", "0", "-difficulty", "easy",
+                               "-fastAI", "YES", "-prefillTurns", "10"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["stock"].waitForExistence(timeout: 8))
+        any["stock"].tap()
+        Thread.sleep(forTimeInterval: 1)   // let the drawn card finish flying into the hand
+        let drawn = handCards(app).last!
+        XCTAssertEqual(drawn.identifier, "hand.card.106")
+        drawn.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        app.buttons["button.discard"].tap()
+
+        let banner = any["announcement"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 5))
+        XCTAssertTrue(banner.label.contains("took the 🃏 from the discard pile"), banner.label)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "pickup-announcement"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+}
