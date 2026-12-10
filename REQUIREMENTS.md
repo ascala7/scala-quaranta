@@ -4,8 +4,13 @@
   - User can select computer difficulty as easy medium hard
 - The layout of the actual table in game should look similar but does not have to exactly looks like assets/examples/example-layout.png
 - Hand management:
-  - The player can reorder their hand by dragging cards left/right
-  - The hand can also be sorted by suit or by rank; newly drawn cards are added at the right end
+  - The hand is dealt sorted by number, then suit (aces first, jokers last); this is the
+    default sort
+  - The player can reorder their hand by dragging cards left/right. While dragging, the card
+    keeps its place in the fan's stacking order (it slides behind cards to its right and in
+    front of cards to its left), so the corners of the other cards stay visible; the dragged
+    card is raised and highlighted
+  - The hand can also be sorted by suit or by number; newly drawn cards are added at the right end
 - Card movements are animated so play is easy to follow: drawing, melding, adding to melds,
   joker swaps and discarding — for the player and the computer opponents alike
 - Jokers: when a joker's role is ambiguous (which end of a sequence it extends, which suit it
@@ -25,3 +30,9 @@
     has picked up from the discard pile, more strictly as that player gets closer to closing
   - They rarely keep two identical cards: the spare copy is discarded early, unless the two
     copies could each go into a different meld
+- When the deal ends, the player can see how it was won:
+  - The results appear after a short pause, so the final play is visible first
+  - The results can be hidden ("View table") to study the board, and shown again ("Results");
+    "Deal again" stays available
+  - The cards the winner played on their closing turn (melds laid, cards added, the final
+    discard) are outlined, and everyone's remaining cards are turned face up

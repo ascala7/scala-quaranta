@@ -116,11 +116,14 @@ struct MeldView: View {
     let meld: Meld
     var cardWidth: CGFloat
     var dashed = false
+    /// Cards to outline (e.g. those played on the winning turn).
+    var highlighted: Set<Card> = []
 
     var body: some View {
         HStack(spacing: -cardWidth * 0.64) {
             ForEach(Array(zip(meld.cards, meld.represents).enumerated()), id: \.offset) { _, pair in
-                CardView(card: pair.0, width: cardWidth, represents: pair.0.isJoker ? pair.1 : nil)
+                CardView(card: pair.0, width: cardWidth, selected: highlighted.contains(pair.0),
+                         represents: pair.0.isJoker ? pair.1 : nil)
             }
         }
         .padding(3)

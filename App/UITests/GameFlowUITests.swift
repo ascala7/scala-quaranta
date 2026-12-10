@@ -145,7 +145,8 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertEqual(before.count, 14)
         let moved = before[0].identifier
         before[0].coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.3))
-            .press(forDuration: 0.1, thenDragTo: before[13].coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)))
+            .press(forDuration: 0.2, thenDragTo: before[13].coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
         let after = handCards(app)
         XCTAssertEqual(after.count, 14)
         XCTAssertEqual(after.last?.identifier, moved, "dragged card should end up right-most")
@@ -175,5 +176,26 @@ final class GameFlowUITests: XCTestCase {
         shot.name = "pickup-announcement"
         shot.lifetime = .keepAlways
         add(shot)
+    }
+
+    /// Seed 8, 4 players, 24 pre-played turns ends the deal at launch. The results can be hidden
+    /// to study the table (winning turn outlined, hands revealed) and shown again.
+    func testResultsCanBeHiddenToSeeTheTable() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-autostart", "YES", "-players", "4", "-seed", "8", "-fastAI", "YES",
+                               "-prefillTurns", "24"]
+        app.launch()
+        let viewTable = app.buttons["gameover.viewTable"]
+        XCTAssertTrue(viewTable.waitForExistence(timeout: 10))
+        viewTable.tap()
+        XCTAssertTrue(app.buttons["button.results"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["button.dealAgain"].exists)
+        XCTAssertFalse(app.staticTexts["gameover.title"].exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "table-after-win"
+        shot.lifetime = .keepAlways
+        add(shot)
+        app.buttons["button.results"].tap()
+        XCTAssertTrue(app.staticTexts["gameover.title"].waitForExistence(timeout: 3))
     }
 }

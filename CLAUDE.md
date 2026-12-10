@@ -81,7 +81,7 @@ downscaled to 600 px) and the app icon from `assets/cards/`.
 
 UI automation flows live in an **XCUITest** target (`App/UITests`: splash→setup→table, a full
 human turn round-trip with the AI reasoning log, a seeded 40-point opening + undo, drag-to-reorder,
-and the ambiguous-joker choice dialog). The hand overlaps, so tests tap a card's visible left
+the ambiguous-joker picker, the discard-pickup banner, and hiding the results to view the table). The hand overlaps, so tests tap a card's visible left
 strip, not its center. Seeded scenarios were found by scripting the engine (2 players: even seed
 ⇒ you move first). Action-sheet buttons appear twice in the accessibility tree: use `.firstMatch`.
 

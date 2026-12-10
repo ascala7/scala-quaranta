@@ -57,12 +57,18 @@ struct TableView: View {
                     }
                     .transition(.opacity)
                 }
-                if game.state.isFinished {
+                if game.state.isFinished && game.resultsPanel == .shown {
                     GameOverView(game: game, onNewGame: onNewGame, onSetup: onSetup)
                 }
             }
         }
         .environment(\.cardNamespace, cardSpace)
+        .task(id: game.state.isFinished) {
+            // Let the final play land before covering the table with the results.
+            guard game.state.isFinished, game.resultsPanel == .pending else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            withAnimation { game.resultsPanel = .shown }
+        }
         .onAppear { game.start() }
         .onDisappear { game.stop() }
         .sheet(isPresented: $game.showReasoningLog) {
@@ -164,7 +170,7 @@ struct TableView: View {
     /// Takes the meld by value: during an undo the table can shrink before stale rows go away.
     private func tableMeld(_ i: Int, _ meld: Meld, selectedCard: Card?, cardWidth: CGFloat) -> some View {
         let fits = selectedCard.map { game.me.hasOpened && (meld.accepts($0) || meld.replacingJoker(with: $0) != nil) } ?? false
-        return MeldView(meld: meld, cardWidth: cardWidth)
+        return MeldView(meld: meld, cardWidth: cardWidth, highlighted: game.closingCards)
             .overlay {
                 if fits {
                     RoundedRectangle(cornerRadius: 6).strokeBorder(.yellow, lineWidth: 2)
@@ -211,7 +217,20 @@ struct TableView: View {
             .multilineTextAlignment(.center)
             .accessibilityIdentifier("prompt")
 
+            if game.state.isFinished && game.resultsPanel == .hidden {
+                Text("Outlined: the cards played on the winning turn")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.75))
+            }
+
             HStack(spacing: 8) {
+                if game.state.isFinished && game.resultsPanel == .hidden {
+                    PillButton(title: "Results", symbol: "list.number", id: "button.results") {
+                        withAnimation { game.resultsPanel = .shown }
+                    }
+                    PillButton(title: "Deal again", symbol: "arrow.clockwise", prominent: true, id: "button.dealAgain",
+                               action: onNewGame)
+                }
                 if game.isHumanTurn && game.state.phase == .play {
                     if game.selected.count >= 3 {
                         PillButton(title: "Meld", symbol: "rectangle.stack.badge.plus", id: "button.meld") {
@@ -265,7 +284,7 @@ private struct Piles: View {
                         ZStack {
                             let pile = game.state.discardPile
                             if pile.count >= 2 { CardView(card: pile[pile.count - 2], width: cardWidth) }
-                            CardView(card: top, width: cardWidth)
+                            CardView(card: top, width: cardWidth, selected: game.closingCards.contains(top))
                         }
                     } else {
                         RoundedRectangle(cornerRadius: cardWidth * 0.08)
@@ -308,6 +327,7 @@ struct HandView: View {
                     let selected = game.selected.contains(card)
                     let lifted = dragging == card
                     CardView(card: card, width: cardWidth, selected: selected)
+                        .shadow(color: lifted ? .yellow.opacity(0.9) : .clear, radius: lifted ? 8 : 0)
                         .accessibilityIdentifier("hand.card.\(card.id)")
                         .accessibilityAddTraits(.isButton)
                         .onTapGesture { withAnimation(.snappy(duration: 0.2)) { game.toggle(card) } }
@@ -326,7 +346,10 @@ struct HandView: View {
                                 .onEnded { _ in withAnimation(.snappy) { dragging = nil } }
                         )
                         .position(x: lifted ? dragX : center(i), y: height / 2 + (selected || lifted ? 0 : 18))
-                        .zIndex(lifted ? 1000 : Double(i))
+                        // The dragged card keeps the depth of the slot it's in, like any card in
+                        // the fan: dragging right it slides behind the cards to its right, dragging
+                        // left it passes in front of those to its left, so every corner stays visible.
+                        .zIndex(Double(i))
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -388,10 +411,12 @@ private struct TopOpponent: View {
     let cardWidth: CGFloat
 
     var body: some View {
-        let cards = fanOrder(game.state.players[seat].hand)
+        let hand = game.state.players[seat].hand
+        // Face down during play (order reveals nothing); face up and sorted once the deal is over.
+        let cards = game.state.isFinished ? hand.sorted() : fanOrder(hand)
         VStack(spacing: 4) {
             HStack(spacing: -cardWidth * 0.72) {
-                ForEach(cards) { CardView(card: $0, faceUp: false, width: cardWidth) }
+                ForEach(cards) { CardView(card: $0, faceUp: game.state.isFinished, width: cardWidth) }
             }
             OpponentBadge(game: game, seat: seat)
         }
@@ -405,13 +430,15 @@ private struct SideOpponent: View {
     let cardWidth: CGFloat
 
     var body: some View {
-        let cards = fanOrder(game.state.players[seat].hand)
+        let hand = game.state.players[seat].hand
+        // Face down during play (order reveals nothing); face up and sorted once the deal is over.
+        let cards = game.state.isFinished ? hand.sorted() : fanOrder(hand)
         let cardHeight = cardWidth * cardAspect
         HStack {
             if edge == .trailing { Spacer() }
             ZStack(alignment: edge == .leading ? .leading : .trailing) {
                 VStack(spacing: -cardHeight * 0.8) {
-                    ForEach(cards) { CardView(card: $0, faceUp: false, width: cardWidth) }
+                    ForEach(cards) { CardView(card: $0, faceUp: game.state.isFinished, width: cardWidth) }
                 }
                 .offset(x: edge == .leading ? -cardWidth * 0.55 : cardWidth * 0.55)
                 CompactBadge(game: game, seat: seat)
@@ -622,6 +649,14 @@ private struct GameOverView: View {
                     }
                 }
                 .frame(width: 240)
+                Button {
+                    withAnimation { game.resultsPanel = .hidden }
+                } label: {
+                    Label("View table", systemImage: "eye")
+                }
+                .buttonStyle(.bordered)
+                .tint(.white)
+                .accessibilityIdentifier("gameover.viewTable")
                 HStack {
                     Button("Change setup", action: onSetup).buttonStyle(.bordered)
                     Button("Deal again", action: onNewGame).buttonStyle(.borderedProminent)

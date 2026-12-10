@@ -66,7 +66,7 @@ final class GameViewModel {
     /// Melds the human has assembled this turn but not yet laid down (they open together).
     private(set) var staged: [Meld] = []
     /// The last sort applied (the sort button alternates).
-    private(set) var handSort: HandSort = .suit
+    private(set) var handSort: HandSort = .rank
     /// The human's own arrangement of their hand (drag to reorder). Cards not in it yet —
     /// fresh draws, a joker won by a swap — show at the right end.
     private(set) var handOrder: [Card] = []
@@ -85,6 +85,11 @@ final class GameViewModel {
     private(set) var announcement: Announcement?
     /// Computer players' names, by seat.
     let names: [Int: String]
+
+    enum ResultsPanel { case pending, shown, hidden }
+    /// Once the deal is over: the results panel appears after a moment (so the final play is
+    /// seen), and the player can hide it to study the table.
+    var resultsPanel: ResultsPanel = .pending
 
     private var undoStack: [GameState] = []
     private var rng: SeededRNG
@@ -109,7 +114,8 @@ final class GameViewModel {
         for seat in 1..<config.playerCount { p[seat] = config.difficulty.makePolicy() }
         policies = p
         prefill(turns: config.prefillTurns)
-        handOrder = HandSort.suit.sorted(state.players[human].hand)
+        // The dealt hand starts sorted by rank, then suit (the default sort).
+        handOrder = handSort.sorted(state.players[human].hand)
     }
 
     // MARK: - Derived state
@@ -149,6 +155,25 @@ final class GameViewModel {
     var canUndo: Bool { isHumanTurn && state.phase == .play && !undoStack.isEmpty }
 
     func name(of seat: Int) -> String { seat == human ? "You" : names[seat] ?? "Player \(seat)" }
+
+    /// Cards the winner played on their closing turn: melds laid, cards added or swapped in,
+    /// and the final discard. Empty until the deal is over.
+    var closingCards: Set<Card> {
+        guard let winner = state.winner else { return [] }
+        var cards = Set<Card>()
+        for event in state.history.reversed() {
+            switch event {
+            case .drewStock(let p) where p == winner: return cards
+            case .drewDiscard(let p, _) where p == winner: return cards
+            case .melded(let p, let melds, _) where p == winner: cards.formUnion(melds.flatMap(\.cards))
+            case .extended(let p, _, let c) where p == winner: cards.insert(c)
+            case .swappedJoker(let p, _, let c, _) where p == winner: cards.insert(c)
+            case .discarded(let p, let c) where p == winner: cards.insert(c)
+            default: break
+            }
+        }
+        return cards
+    }
 
     /// Who laid each table meld (by table index), from the public history.
     var meldOwners: [Int] {
