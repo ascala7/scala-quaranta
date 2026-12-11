@@ -2,43 +2,78 @@
 /// `GameState` (enforcement) and `PlayerView` (AI planning).
 public enum TurnRules {
     /// Cards that may legally be discarded. Before opening, jokers and cards that would extend a
-    /// table meld are banned; the card just taken from the discard pile is always banned.
-    /// If those bans would leave no legal discard, any card may be discarded.
+    /// table meld are banned (with `noPlayableDiscards`, playable cards always are); the card
+    /// just taken from the discard pile is always banned. If those bans would leave no legal
+    /// discard, any card may be discarded — unless the player melded this turn (`melded`) under
+    /// `noPlayableDiscards`, which the melding rules prevent.
     public static func legalDiscards(hand: [Card], hasOpened: Bool, table: [Meld],
-                                     takenFromDiscard: Card?) -> [Card] {
-        let allowed = hand.filter {
-            discardViolation($0, hasOpened: hasOpened, table: table, takenFromDiscard: takenFromDiscard) == nil
+                                     takenFromDiscard: Card?, rules: RuleOptions,
+                                     melded: Bool = false) -> [Card] {
+        let allowed = strictlyLegalDiscards(hand: hand, hasOpened: hasOpened, table: table,
+                                            takenFromDiscard: takenFromDiscard, rules: rules)
+        return allowed.isEmpty && !(melded && rules.noPlayableDiscards) ? hand : allowed
+    }
+
+    /// The discards no ban rules out (no fallback).
+    static func strictlyLegalDiscards(hand: [Card], hasOpened: Bool, table: [Meld],
+                                      takenFromDiscard: Card?, rules: RuleOptions) -> [Card] {
+        hand.filter {
+            discardViolation($0, hasOpened: hasOpened, table: table, takenFromDiscard: takenFromDiscard,
+                             rules: rules) == nil
         }
-        return allowed.isEmpty ? hand : allowed
     }
 
     static func discardViolation(_ card: Card, hasOpened: Bool, table: [Meld],
-                                 takenFromDiscard: Card?) -> RuleViolation? {
+                                 takenFromDiscard: Card?, rules: RuleOptions) -> RuleViolation? {
         if card == takenFromDiscard { return .cannotDiscardCardTakenFromDiscard }
-        guard !hasOpened else { return nil }
+        if hasOpened {
+            guard rules.noPlayableDiscards, table.contains(where: { $0.accepts(card) }) else { return nil }
+            return .cannotDiscardPlayable(card)
+        }
         if card.isJoker { return .cannotDiscardJokerBeforeOpening }
         if table.contains(where: { $0.accepts(card) }) { return .cannotDiscardPlayableBeforeOpening(card) }
         return nil
     }
 
+    /// Whether `card` may end a turn in which the player melded and now holds `hand` (without
+    /// `card`) on `table`: always under the base rules' fallback, strictly under the house rule.
+    static func canDiscardAfterMelding(_ card: Card, table: [Meld], takenFromDiscard: Card?,
+                                       rules: RuleOptions) -> Bool {
+        discardViolation(card, hasOpened: true, table: table, takenFromDiscard: takenFromDiscard,
+                         rules: rules) == nil
+    }
+
     /// An opening that uses `card` and still leaves a card to discard, if `hand` (which includes
     /// `card`) has one. Before opening, the discard-pile card may be taken only to open with it.
-    public static func opening(using card: Card, hand: [Card]) -> [Meld]? {
-        guard let p = MeldSolver.bestOpening(hand, including: card) else { return nil }
-        if !p.deadwood.isEmpty { return p.melds }
-        // Everything melds: hold one other card back to discard.
+    /// Under `noPlayableDiscards` the card left to discard must not play on the table (`table`
+    /// plus the opening).
+    public static func opening(using card: Card, hand: [Card], table: [Meld] = [],
+                               rules: RuleOptions = .base) -> [Meld]? {
+        func discardable(_ melds: [Meld], leaving rest: [Card]) -> Bool {
+            !rules.noPlayableDiscards || rest.contains {
+                $0 != card && canDiscardAfterMelding($0, table: table + melds, takenFromDiscard: card, rules: rules)
+            }
+        }
+        if let p = MeldSolver.bestOpening(hand, including: card), discardable(p.melds, leaving: p.deadwood),
+           !p.deadwood.isEmpty {
+            return p.melds
+        }
+        // Hold one other card back to discard.
         var tried = Set<Face?>()
         for d in hand where d != card && tried.insert(d.face).inserted {
             var rest = hand
             rest.remove(at: rest.firstIndex(of: d)!)
-            if let q = MeldSolver.bestOpening(rest, including: card) { return q.melds }
+            if let q = MeldSolver.bestOpening(rest, including: card), discardable(q.melds, leaving: q.deadwood + [d]) {
+                return q.melds
+            }
         }
         return nil
     }
 
     /// Whether a player who hasn't opened may take `top` from the discard pile.
-    public static func canOpen(taking top: Card, hand: [Card]) -> Bool {
-        opening(using: top, hand: hand + [top]) != nil
+    public static func canOpen(taking top: Card, hand: [Card], table: [Meld] = [],
+                               rules: RuleOptions = .base) -> Bool {
+        opening(using: top, hand: hand + [top], table: table, rules: rules) != nil
     }
 
     /// Fewest cards a player may hold after a melding action: one, to discard (or close with).
@@ -68,13 +103,15 @@ extension GameState {
     public var legalDiscards: [Card] {
         guard phase == .play else { return [] }
         return TurnRules.legalDiscards(hand: currentPlayer.hand, hasOpened: currentPlayer.hasOpened,
-                                       table: table, takenFromDiscard: takenFromDiscard)
+                                       table: table, takenFromDiscard: takenFromDiscard, rules: rules,
+                                       melded: meldedThisTurn)
     }
 
     /// Opened players may always take the discard; others only to open with it this turn.
     public var canDrawDiscard: Bool {
         guard phase == .draw, let top = topDiscard else { return false }
-        return currentPlayer.hasOpened || TurnRules.canOpen(taking: top, hand: currentPlayer.hand)
+        return currentPlayer.hasOpened
+            || TurnRules.canOpen(taking: top, hand: currentPlayer.hand, table: table, rules: rules)
     }
 
     /// The card an unopened player took from the discard pile: they must open with it this turn.
@@ -87,7 +124,9 @@ extension GameState {
         let keep = TurnRules.minimumHandAfterMelding
         let ext = currentPlayer.hand.count > keep
             ? TurnRules.extensions(hand: currentPlayer.hand, table: table) : []
-        return ext + TurnRules.jokerSwaps(hand: currentPlayer.hand, table: table)
+        let all = ext + TurnRules.jokerSwaps(hand: currentPlayer.hand, table: table)
+        // The house rule can forbid one that would leave nothing to discard.
+        return rules.noPlayableDiscards ? all.filter(isLegal) : all
     }
 
     public func isLegal(_ action: Action) -> Bool {
@@ -139,7 +178,8 @@ extension GameState {
     private mutating func drawDiscard() throws(RuleViolation) {
         guard phase == .draw else { throw .wrongPhase }
         guard let top = topDiscard else { throw .discardPileEmpty }
-        guard currentPlayer.hasOpened || TurnRules.canOpen(taking: top, hand: currentPlayer.hand) else {
+        guard currentPlayer.hasOpened
+                || TurnRules.canOpen(taking: top, hand: currentPlayer.hand, table: table, rules: rules) else {
             throw .mustOpenBeforeDrawingDiscard
         }
         let card = discardPile.removeLast()
@@ -160,10 +200,12 @@ extension GameState {
                 throw .mustOpenWithDiscardCard(taken)
             }
         }
+        let before = self
         try removeFromHand(melds.flatMap(\.cards),
                            keeping: TurnRules.minimumHandAfterMelding)
         players[current].hasOpened = true
         table += melds
+        try keepDiscard(or: before)
         history.append(.melded(player: current, melds: melds, opening: opening))
     }
 
@@ -172,8 +214,10 @@ extension GameState {
         guard currentPlayer.hasOpened else { throw .mustOpenFirst }
         guard table.indices.contains(i) else { throw .noSuchMeld(i) }
         guard table[i].additions(of: card).contains(result) else { throw .illegalExtension }
+        let before = self
         try removeFromHand([card], keeping: TurnRules.minimumHandAfterMelding)
         table[i] = result
+        try keepDiscard(or: before)
         history.append(.extended(player: current, meldIndex: i, card: card))
     }
 
@@ -182,9 +226,11 @@ extension GameState {
         guard currentPlayer.hasOpened else { throw .mustOpenFirst }
         guard table.indices.contains(i) else { throw .noSuchMeld(i) }
         guard let (meld, joker) = table[i].replacingJoker(with: card) else { throw .noJokerFor(card) }
+        let before = self
         try removeFromHand([card], keeping: 0)
         players[current].hand.append(joker)
         table[i] = meld
+        try keepDiscard(or: before)
         history.append(.swappedJoker(player: current, meldIndex: i, card: card, joker: joker))
     }
 
@@ -194,13 +240,14 @@ extension GameState {
         guard hand.contains(card) else { throw .cardNotInHand(card) }
         if let taken = mustOpenWith { throw .mustOpenWithDiscardCard(taken) }
         guard legalDiscards.contains(card) else {
-            throw TurnRules.discardViolation(card, hasOpened: currentPlayer.hasOpened,
-                                             table: table, takenFromDiscard: takenFromDiscard) ?? .wrongPhase
+            throw TurnRules.discardViolation(card, hasOpened: currentPlayer.hasOpened, table: table,
+                                             takenFromDiscard: takenFromDiscard, rules: rules) ?? .wrongPhase
         }
         try removeFromHand([card], keeping: 0)
         discardPile.append(card)
         history.append(.discarded(player: current, card: card))
         takenFromDiscard = nil
+        meldedThisTurn = false
 
         if currentPlayer.hand.isEmpty {
             history.append(.closed(player: current))
@@ -211,6 +258,20 @@ extension GameState {
         turnNumber += 1
         current = (current + 1) % playerCount
         phase = .draw
+    }
+
+    /// Under `noPlayableDiscards`, a melding action must leave a card that may be discarded;
+    /// otherwise it is undone (`self = before`) and rejected.
+    private mutating func keepDiscard(or before: GameState) throws(RuleViolation) {
+        meldedThisTurn = true
+        guard rules.noPlayableDiscards else { return }
+        let ok = currentPlayer.hand.contains {
+            TurnRules.canDiscardAfterMelding($0, table: table, takenFromDiscard: takenFromDiscard, rules: rules)
+        }
+        if !ok {
+            self = before
+            throw .mustKeepDiscardableCard
+        }
     }
 
     /// Removes `cards` from the current hand, requiring each to be present once and at least
@@ -251,6 +312,9 @@ public struct PlayerView: Sendable, Hashable {
     public let turnNumber: Int
     public let takenFromDiscard: Card?
     public let history: [Event]
+    public let rules: RuleOptions
+    /// Whether this player has already melded this turn (see `RuleOptions.noPlayableDiscards`).
+    public let meldedThisTurn: Bool
 
     public var topDiscard: Card? { discardPile.last }
     public var isMyTurn: Bool { current == seat }
@@ -258,14 +322,15 @@ public struct PlayerView: Sendable, Hashable {
     /// Same rule as `GameState.canDrawDiscard`, from this player's point of view.
     public var canDrawDiscard: Bool {
         guard phase == .draw, isMyTurn, let top = topDiscard else { return false }
-        return hasOpened || TurnRules.canOpen(taking: top, hand: hand)
+        return hasOpened || TurnRules.canOpen(taking: top, hand: hand, table: table, rules: rules)
     }
 
     /// The discard-pile card this (unopened) player took and must open with this turn.
     public var mustOpenWith: Card? { hasOpened ? nil : takenFromDiscard }
 
     public var legalDiscards: [Card] {
-        TurnRules.legalDiscards(hand: hand, hasOpened: hasOpened, table: table, takenFromDiscard: takenFromDiscard)
+        TurnRules.legalDiscards(hand: hand, hasOpened: hasOpened, table: table, takenFromDiscard: takenFromDiscard,
+                                rules: rules, melded: meldedThisTurn)
     }
 }
 
@@ -285,6 +350,8 @@ extension GameState {
             phase: phase,
             turnNumber: turnNumber,
             takenFromDiscard: current == seat ? takenFromDiscard : nil,
-            history: history)
+            history: history,
+            rules: rules,
+            meldedThisTurn: current == seat && meldedThisTurn)
     }
 }

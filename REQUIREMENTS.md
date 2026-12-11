@@ -24,6 +24,11 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
     (jokers you put on the table, in new melds or added to existing ones)
   - A game abandoned for a new one counts as played and lost
   - Stats can be reset
+- Settings on Home: show tips; and the house rule "no discarding playable cards" (on by
+  default; see [GAME_RULES.md](GAME_RULES.md#discarding)). With it on, no one may discard a card
+  that fits a meld on the table even after opening, and you can't lay down cards so that only
+  such cards are left. The rule applies to new games; a game in progress keeps the rule it
+  started with
 
 ## The table
 
@@ -76,8 +81,11 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
 
 - Three difficulties with increasing technique (Easy, Medium, Hard); see [docs/AI.md](docs/AI.md)
 - Medium and Hard play like experienced players (Easy stays simple and beatable):
-  - They try to hold a set of four, so that at the end they have a spare card to discard
-    (three-of-a-kind plus a pair can't close in one draw; four-of-a-kind plus a pair can)
+  - Under base rules they try to hold a set of four, so that at the end they have a spare card
+    to discard (three-of-a-kind plus a pair can't close in one draw; four-of-a-kind plus a pair
+    can). Under the house rule a meld of four or five is no spare, since the held-back card would
+    play on the meld just laid. They never count on one, and never lay down in a way that leaves
+    them without a legal discard (a run of six is fine: it is two melds of three)
   - They avoid discarding cards that could form a set or sequence with cards the next player
     has picked up from the discard pile, more strictly as that player gets closer to closing
   - They rarely keep two identical cards: the spare copy is discarded early, unless the two

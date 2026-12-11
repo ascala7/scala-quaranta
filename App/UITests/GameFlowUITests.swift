@@ -171,7 +171,8 @@ final class GameFlowUITests: XCTestCase {
     func testComputerTakingDiscardIsAnnounced() {
         let app = XCUIApplication()
         app.launchArguments = ["-autostart", "YES", "-players", "2", "-seed", "0", "-difficulty", "easy",
-                               "-fastAI", "YES", "-prefillTurns", "10"]
+                               "-fastAI", "YES", "-prefillTurns", "10",
+                               "-noPlayableDiscards", "NO"]   // scenario found under base rules
         app.launch()
         let any = app.descendants(matching: .any)
         XCTAssertTrue(any["stock"].waitForExistence(timeout: 8))

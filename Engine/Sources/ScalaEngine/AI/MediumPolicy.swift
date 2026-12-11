@@ -12,6 +12,9 @@ public struct MediumPolicy: TurnPolicy {
     /// (`HandEvaluator.quadBonus`). Measured neutral on win rate (50.8% over 600 games); it
     /// makes play more natural and slightly cuts "stuck with no discard" turns when holding melds.
     public var quadBonus = 0.3
+    /// The same credit under the house rule (`RuleOptions.noPlayableDiscards`), where a meld
+    /// of four or five is no spare: the card held back would play on the meld just laid.
+    public var quadBonusHouseRule = 0.0
     /// Outs credit kept by a second loose copy of a card (`HandEvaluator.duplicateCredit`):
     /// none, so spare duplicates are thrown early (51–52% vs keeping them, 1000 games).
     public var duplicateCredit = 0.0
@@ -38,7 +41,7 @@ public struct MediumPolicy: TurnPolicy {
 
     func scoredPlans(_ input: PlanInput, view: PlayerView, knowledge: Knowledge) -> [Scored] {
         var evaluator = HandEvaluator(knowledge)
-        evaluator.quadBonus = quadBonus
+        evaluator.quadBonus = view.rules.noPlayableDiscards ? quadBonusHouseRule : quadBonus
         evaluator.duplicateCredit = duplicateCredit
         let next = view.nextOpponent
         let picked = next.flatMap { (pickupDanger.heldOnly ? knowledge.known : knowledge.pickedUp)[$0.seat] } ?? []

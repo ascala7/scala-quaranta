@@ -139,6 +139,14 @@ form the stock, top card flipped to start the discard pile.
   `TurnRules.canOpen(taking:hand:)` / `opening(using:hand:)`, `GameState.mustOpenWith`,
   `MeldSolver.bestOpening(_:including:)`.
 - **Engine interpretation:** if discard bans leave no legal card, any card may be discarded.
+- **House rule (default, `RuleOptions.noPlayableDiscards`):** playable cards can never be discarded,
+  closing included; a melding action that leaves no legal discard is refused
+  (`.mustKeepDiscardableCard`), and the any-card fallback applies only if nothing was melded this
+  turn (`GameState.meldedThisTurn`). Stored per game (`GameState.rules`; saves from before it
+  load as `.base`); `deal(…rules:)` and the position init default to `.house`. App setting:
+  Home → Settings (`Settings.noPlayableDiscardsKey`, launch arg `-noPlayableDiscards NO`). The
+  planner skips steps that would make its chosen discard playable. Engine tests use `.base`
+  unless they say otherwise; AI tournaments play `.house` (`BASE_RULES=1` for base).
 
 ## AI Design
 
@@ -188,6 +196,9 @@ brute force. All higher reasoning calls the solver on hypothetical hands.
 - **Set of four:** the evaluator credits holding a meld of 4+ (`quadBonus` 0.3) — a built-in
   spare for the closing discard (triple + pair can't close in one draw; quad + pair can). Win-rate
   neutral, slightly fewer "everything melds, nothing to discard" turns when holding melds.
+  Base rules only: under the house rule the held-back card would play on the meld just laid, so
+  no meld is a spare (`quadBonusHouseRule` 0; measured 49.9–50.2% on vs off, changes 3 in 3,573
+  decisions).
 - **Human heuristics (user's play tips):** a spare loose duplicate gets no outs credit plus a small
   tie-break (`duplicateCredit` 0), unless the copies have partners in different directions
   (`fitsTwoMelds`) — 51–52% vs without. Discard danger from the next player's pickups counts
@@ -198,7 +209,7 @@ brute force. All higher reasoning calls the solver on hypothetical hands.
   `SCALA_DIFF=1 … --filter decisionDiff` counts how often a variant changes a decision — run it
   when an A/B comes out at exactly 50%.
 - **Measured ladder** (2p, seat-swapped pairs, release, 300 games, 2026-12-10): Medium 69% vs
-  Easy; Hard 59% vs Medium, 75% vs Easy. Full write-up: [`docs/AI.md`](docs/AI.md). Re-run: `SCALA_TOURNAMENT=1 SCALA_GAMES=200 swift test -c release
+  Easy; Hard 59% vs Medium, 75% vs Easy. Under the house rule (200 games): 67%, 59%, 72.5%. Full write-up: [`docs/AI.md`](docs/AI.md). Re-run: `SCALA_TOURNAMENT=1 SCALA_GAMES=200 swift test -c release
   -Xswiftc -enable-testing --filter tournament`. Traces: `SCALA_TRACES=1 swift test --filter printTraces`.
 
 ### Testing the AI

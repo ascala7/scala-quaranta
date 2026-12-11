@@ -35,6 +35,7 @@ struct PlanInput: Sendable {
     var holdMelds = false
     /// Taken from the discard pile before opening: the opening must use it.
     var mustOpenWith: Card?
+    var rules: RuleOptions = .base
 
     init(_ view: PlayerView, allowJokerSwaps: Bool = true, holdMelds: Bool = false) {
         hand = view.hand
@@ -42,6 +43,7 @@ struct PlanInput: Sendable {
         table = view.table
         takenFromDiscard = view.takenFromDiscard
         mustOpenWith = view.mustOpenWith
+        rules = view.rules
         self.allowJokerSwaps = allowJokerSwaps
         self.holdMelds = holdMelds
     }
@@ -75,6 +77,13 @@ enum Planner {
         var hand = input.hand
         hand.remove(at: i)
         var plan = TurnPlan(discard: discard, remaining: hand, table: input.table, opened: input.hasOpened)
+        /// House rule: every melding step must leave `discard` legal (the engine checks after
+        /// each action), so skip steps that would make it play on the table.
+        func keepsDiscard(_ table: [Meld]) -> Bool {
+            !input.rules.noPlayableDiscards
+                || TurnRules.canDiscardAfterMelding(discard, table: table, takenFromDiscard: input.takenFromDiscard,
+                                                    rules: input.rules)
+        }
 
         func lay() -> Bool {
             guard !plan.remaining.isEmpty else { return false }
@@ -94,6 +103,7 @@ enum Planner {
             } else if hold {
                 return false
             }
+            guard keepsDiscard(plan.table + melds) else { return false }
             plan.opened = true
             plan.actions.append(.meld(melds))
             plan.table += melds
@@ -116,7 +126,9 @@ enum Planner {
             let onlyJokers = plan.remaining.allSatisfy(\.isJoker)
             for card in free where !card.isJoker || onlyJokers {
                 for m in plan.table.indices {
-                    if let result = plan.table[m].additions(of: card).first {
+                    if let result = plan.table[m].additions(of: card).first(where: { r in
+                        var t = plan.table; t[m] = r; return keepsDiscard(t)
+                    }) {
                         plan.actions.append(.extend(meldIndex: m, card: card, result: result))
                         plan.table[m] = result
                         plan.remaining.removeAll { $0 == card }
@@ -128,7 +140,8 @@ enum Planner {
             guard input.allowJokerSwaps else { return false }
             for card in free where !card.isJoker {
                 for m in plan.table.indices {
-                    if let (meld, joker) = plan.table[m].replacingJoker(with: card) {
+                    if let (meld, joker) = plan.table[m].replacingJoker(with: card),
+                       keepsDiscard({ var t = plan.table; t[m] = meld; return t }()) {
                         plan.actions.append(.swapJoker(meldIndex: m, card: card))
                         plan.table[m] = meld
                         plan.remaining.removeAll { $0 == card }
@@ -147,7 +160,8 @@ enum Planner {
 
         if input.mustOpenWith != nil, !plan.opened { return nil }
         let legal = TurnRules.legalDiscards(hand: plan.remaining + [discard], hasOpened: plan.opened,
-                                            table: plan.table, takenFromDiscard: input.takenFromDiscard)
+                                            table: plan.table, takenFromDiscard: input.takenFromDiscard,
+                                            rules: input.rules, melded: !plan.actions.isEmpty)
         return legal.contains(discard) ? plan : nil
     }
 

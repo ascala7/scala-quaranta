@@ -61,4 +61,14 @@ extension GameConfig {
 /// App-wide preferences (UserDefaults keys for `@AppStorage`).
 enum Settings {
     static let showTipsKey = "showTips"
+    /// House rule: no discarding a card that plays on the table, even after opening (default on).
+    /// Read when a game is dealt; each game keeps its rule in its saved state. Also a launch
+    /// argument: `-noPlayableDiscards NO` plays the base rules.
+    static let noPlayableDiscardsKey = "noPlayableDiscards"
+
+    static var rules: RuleOptions {
+        let d = UserDefaults.standard
+        return RuleOptions(noPlayableDiscards: d.object(forKey: noPlayableDiscardsKey) == nil
+                           || d.bool(forKey: noPlayableDiscardsKey))
+    }
 }

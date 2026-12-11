@@ -77,6 +77,8 @@ Melds on the table do not belong to any particular player. Players may add valid
 
 At the end of every turn you must discard one card from your hand face up on the discard pile. If you have not yet opened, it is illegal to discard a Joker or any card which could be used to extend a meld on the table.
 
+*House rule (the app's default; can be turned off in Settings):* no one may ever discard a card that could be used to extend a meld on the table, even after opening and including the closing discard. Consequently you may not meld or add to melds in a way that leaves you with only playable cards in hand. For example, holding a sequence of five, you can't lay four and keep the fifth to discard, because it plays on the four you just laid. In the rare case that every card in your hand plays and you haven't melded that turn, you may discard any card.
+
 You may discard the card that you just picked up from the stock.
 
 Discarding your last card is known as **closing**, and this ends the play. You **are** allowed to meld all the cards in your hand, leaving yourself with no discard only when closing.
@@ -129,7 +131,7 @@ It may happen that a player closes when some other players have not yet opened. 
 
 ### Discarding Playable Cards
 
-There are apparently several versions of the rule against discarding a card which could be added to a set or sequence on the table. Discarding a playable card may or may not be allowed in three situations: for a player who has not yet opened, for a player who has opened but not closed, and as the last discard when closing. Banning playable discards creates a problem that in rare cases a player may have no legal discard. This can be largely but not completely avoided by allowing playable discards for a player who is closing.
+There are apparently several versions of the rule against discarding a card which could be added to a set or sequence on the table. Discarding a playable card may or may not be allowed in three situations: for a player who has not yet opened, for a player who has opened but not closed, and as the last discard when closing. Banning playable discards creates a problem that in rare cases a player may have no legal discard. This can be largely but not completely avoided by allowing playable discards for a player who is closing.  *(The app's default house rule bans playable discards in all three situations; see [Discarding](#discarding).)*
 
 ### First Player May Take the Turned-Up Card
 

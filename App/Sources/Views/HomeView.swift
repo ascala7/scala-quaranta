@@ -13,6 +13,7 @@ struct HomeView: View {
 
     @State private var confirmNewGame = false
     @AppStorage(Settings.showTipsKey) private var showTips = true
+    @AppStorage(Settings.noPlayableDiscardsKey) private var noPlayableDiscards = true
     @State private var showStats = false
 
     var body: some View {
@@ -134,6 +135,16 @@ struct HomeView: View {
                 .font(.subheadline)
                 .accessibilityIdentifier("settings.tips")
             Text("The line under the table telling you what to do next. What's happening (whose turn, your opening points, who won) always shows.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Divider().padding(.vertical, 6)
+            Toggle("No discarding playable cards", isOn: $noPlayableDiscards)
+                .font(.subheadline)
+                .accessibilityIdentifier("settings.noPlayableDiscards")
+            Text(noPlayableDiscards
+                 ? "House rule: you can never discard a card that fits a meld on the table, even after opening — so hold back a card that fits nowhere to close with."
+                 : "Base rules: only players who haven't opened are barred from discarding a card that fits a meld on the table.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Text("Applies to new games.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .padding(20)

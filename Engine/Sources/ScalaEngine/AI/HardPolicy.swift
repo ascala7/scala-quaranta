@@ -149,7 +149,8 @@ public struct HardPolicy: TurnPolicy {
         }
         assert(pool.count == view.stockCount, "unseen cards don't match stock size")
         var g = GameState(players: players, stock: pool, discardPile: view.discardPile, table: view.table,
-                          current: view.current, phase: view.phase, turnNumber: view.turnNumber, seed: rng.next())
+                          current: view.current, phase: view.phase, turnNumber: view.turnNumber, seed: rng.next(),
+                          rules: view.rules)
         g.takenFromDiscard = view.takenFromDiscard
         return g
     }

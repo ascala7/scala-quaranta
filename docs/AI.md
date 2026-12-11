@@ -96,6 +96,11 @@ almost everything melds, it tries the whole hand, so closing lines are never mis
   - Three-of-a-kind plus a pair can *never* close in one draw. Drawing the card that completes
     the pair melds everything and leaves nothing to discard.
   - Four-of-a-kind plus a pair can: lay three of the four and discard the fourth.
+  - Base rules only. Under the house rule (no discarding playable cards, the app's default) the
+    held-back fourth card plays on the three just laid, so it can't be the discard. The same
+    goes for the fifth card of a five-card run. No meld is a spare there, so the bonus is off,
+    and the engine refuses any laying-down that leaves no legal discard. The planner skips such
+    steps rather than walking into them.
 - **Duplicates** (from the user's play tips): two identical loose cards compete for the same
   partners, so the spare copy gets no outs credit and is discarded early. The exception is when
   the two copies point different ways (e.g. 7♥ 7♥ with 8♥ *and* 7♠) and could end up in separate
@@ -190,7 +195,12 @@ which inflated its results; swapping seats fixed it.
 | Hard vs Easy | **75%** (224/300) |
 | Hard vs Medium | **59%** (177/300) |
 
-<sub>300 games each, 2026-12-10, with every heuristic in this document turned on.</sub>
+<sub>300 games each, 2026-12-10, with every heuristic in this document turned on, base rules.</sub>
+
+Under the house rule (the app's default), 200 games each, 2026-12-10: Medium vs Easy **67%**
+(134/200), Hard vs Easy **72.5%** (145/200), Hard vs Medium **59%** (118/200). That's the same
+order and, within the error, the same margins. Tournaments now play the house rule; set
+`BASE_RULES=1` for the base rules.
 
 How to read the numbers:
 
@@ -207,6 +217,7 @@ Each idea was measured on its own against the version without it:
 | Hold melds after opening | 58% vs Medium | yes (Hard) |
 | Simulate draws in Hard | worse than static draw | no |
 | Set-of-four bonus | 50.8% (600 games) | yes: natural play, fewer stuck turns |
+| Set-of-four bonus under the house rule | 49.9% / 50.2% with holding (1000 games); changes 3 of 3,573 decisions | no: no meld is a spare there |
 | "No spare discard" penalty | no effect | no |
 | Throw spare duplicates | 51.1–51.9% (1000 games) | yes |
 | Pickup danger by game stage | neutral vs the computer tiers | yes: aimed at human opponents |

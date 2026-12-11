@@ -112,7 +112,8 @@ final class GameViewModel {
         self.config = config
         showReasoning = config.showReasoning
         state = GameState.deal(playerCount: config.playerCount, seed: config.seed,
-                               firstPlayer: Int(config.seed % UInt64(config.playerCount)))
+                               firstPlayer: Int(config.seed % UInt64(config.playerCount)),
+                               rules: Settings.rules)
         rng = SeededRNG(seed: config.seed ^ 0x5CA1A)
         names = Self.computerNames(for: config)
         var p: [Int: any TurnPolicy] = [:]

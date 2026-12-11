@@ -40,6 +40,15 @@ public struct GameState: Sendable, Hashable, Codable {
 
     /// The card taken from the discard pile this turn, if any (it may not be discarded again).
     public internal(set) var takenFromDiscard: Card?
+    /// Whether the current player has melded, extended or swapped this turn.
+    public internal(set) var meldedThisTurn: Bool {
+        get { melded ?? false }
+        set { melded = newValue }
+    }
+    private var melded: Bool?
+    /// Stored optional so games saved before rule options existed decode (as base rules).
+    private var ruleOptions: RuleOptions?
+    public var rules: RuleOptions { ruleOptions ?? .base }
     var rng: SeededRNG
 
     public var playerCount: Int { players.count }
@@ -54,7 +63,8 @@ public struct GameState: Sendable, Hashable, Codable {
     }
 
     /// Shuffles a fresh double deck, deals 13 to each player and flips the first discard.
-    public static func deal(playerCount: Int, seed: UInt64, firstPlayer: Int = 0) -> GameState {
+    public static func deal(playerCount: Int, seed: UInt64, firstPlayer: Int = 0,
+                            rules: RuleOptions = .house) -> GameState {
         precondition((2...4).contains(playerCount), "2–4 players supported")
         precondition((0..<playerCount).contains(firstPlayer))
         var rng = SeededRNG(seed: seed)
@@ -73,19 +83,22 @@ public struct GameState: Sendable, Hashable, Codable {
             table: [],
             current: firstPlayer,
             phase: .draw,
+            rules: rules,
             rng: rng)
     }
 
     /// Builds an arbitrary position (for tests, puzzles and AI determinization).
     public init(players: [Player], stock: [Card], discardPile: [Card], table: [Meld],
-                current: Int, phase: Phase, turnNumber: Int = 0, seed: UInt64 = 0) {
+                current: Int, phase: Phase, turnNumber: Int = 0, seed: UInt64 = 0,
+                rules: RuleOptions = .house) {
         self.init(players: players, stock: stock, discardPile: discardPile, table: table,
-                  current: current, phase: phase, rng: SeededRNG(seed: seed))
+                  current: current, phase: phase, rules: rules, rng: SeededRNG(seed: seed))
         self.turnNumber = turnNumber
     }
 
     init(players: [Player], stock: [Card], discardPile: [Card], table: [Meld],
-         current: Int, phase: Phase, rng: SeededRNG) {
+         current: Int, phase: Phase, rules: RuleOptions, rng: SeededRNG) {
+        self.ruleOptions = rules
         self.players = players
         self.stock = stock
         self.discardPile = discardPile
@@ -152,6 +165,10 @@ public enum RuleViolation: Error, Sendable, Hashable, CustomStringConvertible {
     case mustKeepCardToDiscard
     case cannotDiscardJokerBeforeOpening
     case cannotDiscardPlayableBeforeOpening(Card)
+    /// House rule (`RuleOptions.noPlayableDiscards`).
+    case cannotDiscardPlayable(Card)
+    /// House rule: a melding action must leave a card that may be discarded.
+    case mustKeepDiscardableCard
     case cannotDiscardCardTakenFromDiscard
 
     public var description: String {
@@ -172,6 +189,8 @@ public enum RuleViolation: Error, Sendable, Hashable, CustomStringConvertible {
         case .mustKeepCardToDiscard: "must keep a card to discard"
         case .cannotDiscardJokerBeforeOpening: "can't discard a joker before opening"
         case .cannotDiscardPlayableBeforeOpening(let c): "can't discard \(c): it plays on the table and you haven't opened"
+        case .cannotDiscardPlayable(let c): "can't discard \(c): it plays on the table"
+        case .mustKeepDiscardableCard: "keep a card you can discard: every card left would play on the table"
         case .cannotDiscardCardTakenFromDiscard: "can't discard the card just taken from the discard pile"
         }
     }

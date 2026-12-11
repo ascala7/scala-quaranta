@@ -5,7 +5,7 @@ import Testing
 func playGame(_ policies: [any TurnPolicy], seed: UInt64, firstPlayer: Int? = nil, maxTurns: Int = 600,
               onDecision: ((Int, Decision) -> Void)? = nil) throws -> (winner: Int?, turns: Int) {
     let first = firstPlayer ?? Int(seed % UInt64(policies.count))
-    var g = GameState.deal(playerCount: policies.count, seed: seed, firstPlayer: first)
+    var g = GameState.deal(playerCount: policies.count, seed: seed, firstPlayer: first, rules: Environment.rules)
     var rng = SeededRNG(seed: seed ^ 0xA11CE)
     var turns = 0
     while !g.isFinished, turns < maxTurns {
@@ -178,6 +178,7 @@ func matchup(_ a: any TurnPolicy, _ b: any TurnPolicy, games: Int, seed: UInt64 
             var a = MediumPolicy(), b = MediumPolicy()
             a.quadBonus = Double(w) / 100
             b.quadBonus = 0
+            a.quadBonusHouseRule = a.quadBonus
             a.holdMelds = Environment.int("QUAD_HOLD") != nil
             b.holdMelds = a.holdMelds
             print("TOURNAMENT Quad\(w)\(a.holdMelds ? "Hold" : "") vs no quad bonus: \(try matchup(a, b, games: Environment.games))")
@@ -206,6 +207,8 @@ func matchup(_ a: any TurnPolicy, _ b: any TurnPolicy, games: Int, seed: UInt64 
 enum Environment {
     static var tournament: Bool { getenv("SCALA_TOURNAMENT") != nil }
     static var games: Int { int("SCALA_GAMES") ?? 40 }
+    /// Games are played under the house rule unless BASE_RULES is set.
+    static var rules: RuleOptions { int("BASE_RULES") != nil ? .base : .house }
     static func int(_ name: String) -> Int? { getenv(name).flatMap { Int(String(cString: $0)) } }
 }
 
@@ -280,24 +283,27 @@ import Darwin
 func decisionDiff() throws {
     var dup = MediumPolicy(); dup.duplicateCredit = 1
     var pick = MediumPolicy(); pick.pickupDanger = PickupDanger()
+    var quad = MediumPolicy(); quad.quadBonusHouseRule = quad.quadBonus
     let base = MediumPolicy()   // the variants above turn one behaviour back off
-    var positions = 0, dupDiff = 0, pickDiff = 0, pickRelevant = 0
+    var positions = 0, dupDiff = 0, pickDiff = 0, pickRelevant = 0, quadDiff = 0
     var rng = SeededRNG(seed: 3)
     for seed in 0..<200 {
-        var g = GameState.deal(playerCount: 2, seed: UInt64(seed))
+        var g = GameState.deal(playerCount: 2, seed: UInt64(seed), rules: Environment.rules)
         while !g.isFinished {
             try g.apply(base.draw(g.view(for: g.current), rng: &rng).actions[0])
             if g.isFinished { break }
             let v = g.view(for: g.current)
-            var r1 = rng, r2 = rng, r3 = rng
+            var r1 = rng, r2 = rng, r3 = rng, r4 = rng
             let a = base.play(v, rng: &r1).actions
             positions += 1
             if dup.play(v, rng: &r2).actions != a { dupDiff += 1 }
             if pick.play(v, rng: &r3).actions != a { pickDiff += 1 }
+            if quad.play(v, rng: &r4).actions != a { quadDiff += 1 }
             if !(Knowledge(v).known[v.nextOpponent!.seat] ?? []).isEmpty { pickRelevant += 1 }
             for x in a { try g.apply(x) }
         }
     }
-    print("DIFF positions \(positions): duplicates changed \(dupDiff), pickup changed \(pickDiff) "
+    print("DIFF positions \(positions): duplicates changed \(dupDiff), pickup changed \(pickDiff), "
+        + "house-rule quad bonus changed \(quadDiff) "
         + "(next player holding a known pickup in \(pickRelevant))")
 }

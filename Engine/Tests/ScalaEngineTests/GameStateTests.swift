@@ -9,7 +9,8 @@ private func meld(_ s: String) -> Meld {
 
 /// A two-player position in the play phase for seat 0.
 private func position(hand: String, opened: Bool = false, table: [Meld] = [],
-                      turnNumber: Int = 10, stock: [Card]? = nil, discards: [Card]? = nil) -> GameState {
+                      turnNumber: Int = 10, stock: [Card]? = nil, discards: [Card]? = nil,
+                      rules: RuleOptions = .base) -> GameState {
     let mine = Card.parse(hand)
     let used = Set(mine + table.flatMap(\.cards))
     let rest = Card.fullDeck.filter { !used.contains($0) }
@@ -17,7 +18,7 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         players: [.init(hand: mine, hasOpened: opened), .init(hand: Array(rest.prefix(13)))],
         stock: stock ?? Array(rest.dropFirst(14)),
         discardPile: discards ?? [rest[13]],
-        table: table, current: 0, phase: .play, turnNumber: turnNumber)
+        table: table, current: 0, phase: .play, turnNumber: turnNumber, rules: rules)
 }
 
 @Suite struct GameStateTests {
@@ -197,6 +198,48 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         #expect(!next.canDrawDiscard)
     }
 
+    @Test func houseRuleBansPlayableDiscardsAfterOpening() throws {
+        let table = [meld("5S 6S 7S")]
+        let g = position(hand: "8S JK 2C KD", opened: true, table: table, rules: .house)
+        #expect(Set(g.legalDiscards) == Set(Card.parse("2C KD")))
+        #expect(throws: RuleViolation.cannotDiscardPlayable(c("8S"))) { try g.applying(.discard(c("8S"))) }
+        // Base rules: once opened, anything goes.
+        #expect(position(hand: "8S JK 2C KD", opened: true, table: table).legalDiscards.count == 4)
+    }
+
+    /// The trap behind the rule: holding a run of five, lay four and keep the fifth to discard —
+    /// it plays on the run just laid, so that play is refused.
+    @Test func houseRuleRefusesMeldingThatLeavesNoDiscard() throws {
+        let g = position(hand: "5H 6H 7H 8H 9H", opened: true, rules: .house)
+        #expect(throws: RuleViolation.mustKeepDiscardableCard) { try g.applying(.meld([meld("5H 6H 7H 8H")])) }
+        #expect(throws: RuleViolation.mustKeepDiscardableCard) { try g.applying(.meld([meld("6H 7H 8H 9H")])) }
+        // A card that fits nothing can still be kept to close with.
+        let h = position(hand: "5H 6H 7H 8H 2C", opened: true, rules: .house)
+        let laid = try h.applying(.meld([meld("5H 6H 7H 8H")]))
+        let closed = try laid.applying(.discard(c("2C")))
+        #expect(closed.winner == 0)
+        // Base rules allow the 5th card as the closing discard.
+        let base = try position(hand: "5H 6H 7H 8H 9H", opened: true).applying(.meld([meld("5H 6H 7H 8H")]))
+        #expect(try base.applying(.discard(c("9H"))).winner == 0)
+    }
+
+    @Test func houseRuleFallbackWithoutMelding() throws {
+        // Every card plays and nothing was laid this turn: any card may go.
+        let g = position(hand: "8S 4S", opened: true, table: [meld("5S 6S 7S")], rules: .house)
+        #expect(Set(g.legalDiscards) == Set(Card.parse("8S 4S")))
+        #expect(g.tableActions.isEmpty, "adding either card would leave only a playable one")
+    }
+
+    @Test func savedGamesFromBeforeRuleOptionsLoadAsBaseRules() throws {
+        let g = GameState.deal(playerCount: 2, seed: 3)
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(g)) as! [String: Any]
+        json.removeValue(forKey: "ruleOptions")
+        json.removeValue(forKey: "melded")
+        let old = try JSONDecoder().decode(GameState.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.rules == .base)
+        #expect(g.rules == .house)
+    }
+
     @Test func playerViewHidesOpponents() {
         let g = GameState.deal(playerCount: 3, seed: 5)
         let v = g.view(for: 1)
@@ -210,7 +253,9 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         var winners = 0
         for seed in UInt64(0)..<60 {
             var rng = SeededRNG(seed: seed &* 7919)
-            var g = GameState.deal(playerCount: Int(seed % 3) + 2, seed: seed)
+            // Odd seeds play the house rule, even seeds the base rules.
+            var g = GameState.deal(playerCount: Int(seed % 3) + 2, seed: seed,
+                                   rules: seed % 2 == 1 ? .house : .base)
             var turns = 0
             while !g.isFinished && turns < 3000 {
                 try RandomBot.playTurn(&g, rng: &rng)
@@ -236,7 +281,7 @@ enum RandomBot {
 
         let hand = g.currentPlayer.hand
         if let must = g.mustOpenWith {
-            try g.apply(.meld(TurnRules.opening(using: must, hand: hand)!))
+            try g.apply(.meld(TurnRules.opening(using: must, hand: hand, table: g.table, rules: g.rules)!))
         }
         var melds = g.currentPlayer.hasOpened
             ? MeldSolver.solve(hand).melds
