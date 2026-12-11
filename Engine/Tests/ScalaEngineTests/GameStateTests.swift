@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import ScalaEngine
 
@@ -27,6 +28,19 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         #expect(g.stock.count == 108 - 13 * players - 1)
         #expect(allCards(g).sorted() == Card.fullDeck.sorted())
         #expect(g.phase == .draw)
+    }
+
+    /// A saved game resumes exactly: same hands, history, and future (the RNG state is kept).
+    @Test func gameStateRoundTripsThroughJSON() throws {
+        var g = GameState.deal(playerCount: 3, seed: 5)
+        var rng = SeededRNG(seed: 1)
+        for _ in 0..<9 { try AIDriver.playTurn(&g, policy: MediumPolicy(), rng: &rng) }
+        let restored = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g))
+        #expect(restored == g)
+        var a = g, b = restored, r1 = rng, r2 = rng
+        try AIDriver.playTurn(&a, policy: MediumPolicy(), rng: &r1)
+        try AIDriver.playTurn(&b, policy: MediumPolicy(), rng: &r2)
+        #expect(a == b)
     }
 
     @Test func dealIsDeterministic() {

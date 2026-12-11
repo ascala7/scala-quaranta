@@ -41,34 +41,3 @@ struct SplashView: View {
         }
     }
 }
-
-/// Three fanned cards showing the suits, with "40" on the front card.
-private struct Logo: View {
-    var body: some View {
-        ZStack {
-            ForEach(Array(["suit.club.fill", "suit.heart.fill", "suit.spade.fill"].enumerated()), id: \.offset) { i, symbol in
-                let angle = Double(i - 1) * 14
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(.white)
-                    .frame(width: 96, height: 136)
-                    .overlay {
-                        if i == 2 {
-                            Text("40")
-                                .font(.system(size: 44, weight: .black, design: .serif))
-                                .foregroundStyle(Color(red: 0.75, green: 0.1, blue: 0.15))
-                        } else {
-                            Image(systemName: symbol)
-                                .font(.system(size: 26))
-                                .foregroundStyle(i == 1 ? Color(red: 0.75, green: 0.1, blue: 0.15) : .black)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                                .padding(10)
-                        }
-                    }
-                    .shadow(color: .black.opacity(0.4), radius: 6, y: 3)
-                    .rotationEffect(.degrees(angle), anchor: .bottom)
-                    .offset(x: CGFloat(i - 1) * 26)
-            }
-        }
-        .frame(height: 170)
-    }
-}

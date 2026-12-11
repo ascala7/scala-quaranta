@@ -6,8 +6,11 @@ import ScalaEngine
 struct TableView: View {
     @Bindable var game: GameViewModel
     var onNewGame: () -> Void
-    var onSetup: () -> Void
+    var onHome: () -> Void
     @Namespace private var cardSpace
+    @State private var confirmNewDeal = false
+    /// The white "what to do next" line under the table (status lines always show).
+    @AppStorage(Settings.showTipsKey) private var showTips = true
 
     /// Opponent seats by screen position, clockwise from the human at the bottom.
     private var seats: (left: Int?, top: Int?, right: Int?) {
@@ -58,7 +61,7 @@ struct TableView: View {
                     .transition(.opacity)
                 }
                 if game.state.isFinished && game.resultsPanel == .shown {
-                    GameOverView(game: game, onNewGame: onNewGame, onSetup: onSetup)
+                    GameOverView(game: game, onNewGame: onNewGame, onHome: onHome)
                 }
             }
         }
@@ -68,6 +71,11 @@ struct TableView: View {
             guard game.state.isFinished, game.resultsPanel == .pending else { return }
             try? await Task.sleep(for: .seconds(1.2))
             withAnimation { game.resultsPanel = .shown }
+        }
+        .confirmationDialog("Start a new deal?", isPresented: $confirmNewDeal, titleVisibility: .visible) {
+            Button("New deal", role: .destructive, action: onNewGame)
+        } message: {
+            Text("This game will be counted as a loss. (Home keeps it saved to resume later.)")
         }
         .onAppear { game.start() }
         .onDisappear { game.stop() }
@@ -100,10 +108,13 @@ struct TableView: View {
                 .opacity(game.canUndo ? 1 : 0.4)
                 .accessibilityIdentifier("button.undo")
                 Menu {
+                    Toggle("Tips", systemImage: "lightbulb", isOn: $showTips)
                     Toggle("AI reasoning ticker", isOn: $game.showReasoning)
                     Button("AI reasoning log", systemImage: "brain") { game.showReasoningLog = true }
-                    Button("New deal", systemImage: "arrow.clockwise", action: onNewGame)
-                    Button("Change setup", systemImage: "slider.horizontal.3", action: onSetup)
+                    Button("New deal", systemImage: "arrow.clockwise") {
+                        if game.state.isFinished { onNewGame() } else { confirmNewDeal = true }
+                    }
+                    Button("Home", systemImage: "house", action: onHome)
                 } label: {
                     IconButton.face(symbol: "ellipsis")
                 }
@@ -203,12 +214,25 @@ struct TableView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("reasoning.ticker")
             }
+            // Easy to miss after a run of computer turns: a badge that stays until you draw.
+            let yourDraw = game.isHumanTurn && game.state.phase == .draw && game.thinkingSeat == nil
+            if yourDraw {
+                Text("Your turn")
+                    .font(.headline.weight(.heavy))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 5)
+                    .background(.yellow, in: Capsule())
+                    .shadow(color: .yellow.opacity(0.7), radius: 10)
+                    .transition(.scale(scale: 0.4).combined(with: .opacity))
+                    .accessibilityIdentifier("yourTurn")
+            }
             HStack(spacing: 6) {
                 if let seat = game.thinkingSeat {
                     ProgressView().controlSize(.small).tint(.white)
                     Text("\(game.name(of: seat)) is thinking…")
-                } else {
-                    Text(game.prompt)
+                } else if showTips || !game.prompt.isTip {
+                    Text(game.prompt.text)
                 }
             }
             .font(.subheadline.weight(.medium))
@@ -217,7 +241,7 @@ struct TableView: View {
             .multilineTextAlignment(.center)
             .accessibilityIdentifier("prompt")
 
-            if game.state.isFinished && game.resultsPanel == .hidden {
+            if showTips && game.state.isFinished && game.resultsPanel == .hidden {
                 Text("Outlined: the cards played on the winning turn")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.75))
@@ -255,6 +279,8 @@ struct TableView: View {
             }
             .frame(minHeight: 34)
         }
+        .animation(.spring(response: 0.35, dampingFraction: 0.55), value: game.isHumanTurn && game.state.phase == .draw)
+        .sensoryFeedback(.impact(weight: .medium), trigger: game.isHumanTurn && game.state.phase == .draw) { _, mine in mine }
     }
 }
 
@@ -287,7 +313,7 @@ private struct Piles: View {
                             CardView(card: top, width: cardWidth, selected: game.closingCards.contains(top))
                         }
                     } else {
-                        RoundedRectangle(cornerRadius: cardWidth * 0.08)
+                        RoundedRectangle(cornerRadius: cardWidth * 0.05)
                             .strokeBorder(.white.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                             .frame(width: cardWidth, height: cardWidth * cardAspect)
                     }
@@ -624,7 +650,7 @@ private struct Toast: View {
 private struct GameOverView: View {
     let game: GameViewModel
     var onNewGame: () -> Void
-    var onSetup: () -> Void
+    var onHome: () -> Void
 
     var body: some View {
         let winner = game.state.winner
@@ -658,7 +684,8 @@ private struct GameOverView: View {
                 .tint(.white)
                 .accessibilityIdentifier("gameover.viewTable")
                 HStack {
-                    Button("Change setup", action: onSetup).buttonStyle(.bordered)
+                    Button("Home", systemImage: "house", action: onHome).buttonStyle(.bordered)
+                        .accessibilityIdentifier("gameover.home")
                     Button("Deal again", action: onNewGame).buttonStyle(.borderedProminent)
                         .accessibilityIdentifier("gameover.again")
                 }

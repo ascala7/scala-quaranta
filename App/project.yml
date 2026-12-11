@@ -1,5 +1,5 @@
 # XcodeGen spec — run `xcodegen generate` in this folder after editing. Never hand-edit the .pbxproj.
-name: App
+name: ScalaQuaranta
 options:
   bundleIdPrefix: dev.scalaquaranta
   deploymentTarget:
@@ -14,7 +14,7 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  App:
+  ScalaQuaranta:
     type: application
     platform: iOS
     sources: [Sources]
@@ -25,33 +25,33 @@ targets:
       properties:
         CFBundleDisplayName: Scala 40
         UILaunchScreen:
-          UIColorName: ""
+          UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
         UIStatusBarStyle: UIStatusBarStyleLightContent
     settings:
       base:
-        PRODUCT_NAME: App
+        PRODUCT_NAME: ScalaQuaranta
         PRODUCT_BUNDLE_IDENTIFIER: dev.scalaquaranta.app
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
-  AppUITests:
+  ScalaQuarantaUITests:
     type: bundle.ui-testing
     platform: iOS
     sources: [UITests]
     dependencies:
-      - target: App
+      - target: ScalaQuaranta
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.scalaquaranta.app.uitests
-        TEST_TARGET_NAME: App
+        TEST_TARGET_NAME: ScalaQuaranta
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  App:
+  ScalaQuaranta:
     build:
       targets:
-        App: all
-        AppUITests: [test]
+        ScalaQuaranta: all
+        ScalaQuarantaUITests: [test]
     test:
-      targets: [AppUITests]
+      targets: [ScalaQuarantaUITests]

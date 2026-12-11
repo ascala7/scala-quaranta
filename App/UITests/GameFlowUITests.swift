@@ -11,11 +11,12 @@ final class GameFlowUITests: XCTestCase {
 
     func testSplashToSetupToTable() {
         let app = XCUIApplication()
+        app.launchArguments = ["-resetState", "YES"]
         app.launch()
         // The splash advances by itself after ~2 s (or on tap).
         let start = app.buttons["setup.start"]
         XCTAssertTrue(start.waitForExistence(timeout: 10))
-        start.tap()
+        tapDeal(app)
         XCTAssertTrue(app.descendants(matching: .any)["stock"].waitForExistence(timeout: 5))
     }
 
@@ -23,7 +24,7 @@ final class GameFlowUITests: XCTestCase {
     func testHumanTurnRoundTrip() {
         let app = XCUIApplication()
         app.launchArguments = ["-autostart", "YES", "-players", "2", "-difficulty", "easy",
-                               "-seed", "2", "-fastAI", "YES", "-showReasoning", "YES"]
+                               "-seed", "2", "-fastAI", "YES", "-showReasoning", "YES", "-showTips", "YES"]
         app.launch()
         let stock = app.descendants(matching: .any)["stock"]
         XCTAssertTrue(stock.waitForExistence(timeout: 5))
@@ -101,9 +102,21 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertEqual(hand.count, 14)
     }
 
+    /// Taps Deal on Home, retrying once if the splash → home fade swallowed the first tap.
+    private func tapDeal(_ app: XCUIApplication) { tapUntilTable(app.buttons["setup.start"], app) }
+
+    /// Taps a Home button until the table shows: a tap during the splash → Home fade is swallowed.
+    private func tapUntilTable(_ button: XCUIElement, _ app: XCUIApplication) {
+        for _ in 0..<3 where button.exists {
+            if button.isHittable { button.tap() }
+            if app.descendants(matching: .any)["stock"].waitForExistence(timeout: 2) { return }
+        }
+    }
+
     private func launchSeeded(_ seed: Int) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-autostart", "YES", "-players", "2", "-seed", "\(seed)", "-fastAI", "YES"]
+        app.launchArguments = ["-autostart", "YES", "-players", "2", "-seed", "\(seed)", "-fastAI", "YES",
+                               "-showTips", "YES"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["stock"].waitForExistence(timeout: 8))
         return app
@@ -197,5 +210,69 @@ final class GameFlowUITests: XCTestCase {
         add(shot)
         app.buttons["button.results"].tap()
         XCTAssertTrue(app.staticTexts["gameover.title"].waitForExistence(timeout: 3))
+    }
+
+    /// A game left mid-way is offered on Home after relaunching; abandoning it for a new deal
+    /// counts as a played (lost) game in the stats.
+    func testGameResumesAfterRelaunchAndStatsCountIt() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetState", "YES", "-fastAI", "YES"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(app.buttons["setup.start"].waitForExistence(timeout: 10))
+        tapDeal(app)
+        XCTAssertTrue(any["stock"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        app.launchArguments = ["-fastAI", "YES"]
+        app.launch()
+        let resume = app.buttons["home.resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 10), "Home should offer the saved game")
+        tapUntilTable(resume, app)
+        XCTAssertTrue(any["stock"].waitForExistence(timeout: 5))
+
+        // New deal from the menu abandons this game (after confirming).
+        app.buttons["button.menu"].tap()
+        app.buttons["New deal"].tap()
+        let confirm = app.buttons["New deal"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+
+        app.buttons["button.menu"].tap()
+        app.buttons["Home"].tap()
+        XCTAssertTrue(app.buttons["home.resume"].waitForExistence(timeout: 5), "the new deal is resumable")
+        app.buttons["home.stats"].tap()
+        let played = any["stats.played"]
+        XCTAssertTrue(played.waitForExistence(timeout: 3))
+        XCTAssertTrue(played.label.contains("1") || (played.value as? String) == "1",
+                      "label: \(played.label), value: \(String(describing: played.value))")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "stats"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    /// With tips off, the "what to do" line goes away but status (opening points) still shows.
+    func testTipsCanBeTurnedOff() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-autostart", "YES", "-players", "2", "-seed", "0", "-fastAI", "YES",
+                               "-showTips", "NO"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["stock"].waitForExistence(timeout: 8))
+        XCTAssertTrue(any["yourTurn"].waitForExistence(timeout: 3), "the Your turn badge still shows")
+        XCTAssertFalse(app.staticTexts["prompt"].exists, "no draw tip")
+
+        // Stage 5♥ 6♥ + joker (seed 0): the opening-points status appears even with tips off.
+        any["stock"].tap()
+        for id in [82, 83, 107] {
+            any["hand.card.\(id)"].coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.3)).tap()
+        }
+        XCTAssertFalse(app.staticTexts["prompt"].exists, "no 'tap Meld' tip")
+        app.buttons["button.meld"].tap()
+        app.buttons["choice.0"].firstMatch.tap()
+        let status = app.staticTexts["prompt"]
+        XCTAssertTrue(status.waitForExistence(timeout: 3))
+        XCTAssertTrue(status.label.contains("/40"), status.label)
     }
 }

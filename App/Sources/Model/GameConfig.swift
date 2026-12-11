@@ -1,13 +1,18 @@
 import Foundation
+import SwiftUI
 import ScalaEngine
 
-struct GameConfig: Hashable {
+struct GameConfig: Hashable, Codable {
     var playerCount = 2
     var difficulty: Difficulty = .medium
     var seed = UInt64.random(in: 0...UInt64.max)
     var showReasoning = false
     /// Pause between AI actions so the human can follow them.
-    var aiStepDelay: Duration = .milliseconds(550)
+    var aiStepDelay: Duration = .milliseconds(900)
+    /// How long a card takes to fly between places (draws, discards, melds).
+    var flightSeconds = 0.75
+    /// Save the game and record stats (off for scripted launches, so tests don't leave data).
+    var persist = true
     /// Play this many turns automatically before handing control over (screenshots, demos).
     var prefillTurns = 0
 
@@ -24,7 +29,12 @@ struct GameConfig: Hashable {
             c.difficulty = diff
         }
         if let s = d.string(forKey: "seed"), let seed = UInt64(s) { c.seed = seed }
-        if d.bool(forKey: "fastAI") { c.aiStepDelay = .milliseconds(30) }
+        if d.bool(forKey: "fastAI") {
+            c.aiStepDelay = .milliseconds(30)
+            c.flightSeconds = 0.3
+        }
+        // Scripted launches don't touch the real saved game or stats.
+        c.persist = !d.bool(forKey: "autostart")
         if d.bool(forKey: "showReasoning") { c.showReasoning = true }
         c.prefillTurns = d.integer(forKey: "prefillTurns")
         return (c, d.bool(forKey: "autostart"))
@@ -41,4 +51,14 @@ extension Difficulty {
         case .hard: "Holds melds back and simulates plausible futures."
         }
     }
+}
+
+extension GameConfig {
+    /// The animation used when cards move between places.
+    var flight: Animation { .easeInOut(duration: flightSeconds) }
+}
+
+/// App-wide preferences (UserDefaults keys for `@AppStorage`).
+enum Settings {
+    static let showTipsKey = "showTips"
 }

@@ -16,10 +16,10 @@ computer opponents at Easy, Medium or Hard.
 
 ```bash
 brew install xcodegen          # once
-cd App && xcodegen generate && open App.xcodeproj
+cd App && xcodegen generate && open ScalaQuaranta.xcodeproj
 ```
 
-Pick the **App** scheme and an iPhone simulator (or your phone), then press ⌘R.
+Pick the **ScalaQuaranta** scheme and an iPhone simulator (or your phone), then press ⌘R.
 
 ## Test it
 
@@ -28,3 +28,8 @@ cd Engine && swift test        # rules, solver and AI
 ```
 
 UI tests: ⌘U in Xcode.
+
+## Credits
+
+Card designs by Adrian Kennard, [www.me.uk/cards](https://www.me.uk/cards/), released into the
+public domain under CC0. Court cards are based on 19th-century Goodall & Son designs.

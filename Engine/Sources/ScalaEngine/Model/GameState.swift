@@ -2,8 +2,8 @@
 /// state, so the AI can branch and roll out hypothetical futures freely.
 ///
 /// Players see the game through `PlayerView`, which hides other hands and the stock order.
-public struct GameState: Sendable, Hashable {
-    public struct Player: Sendable, Hashable {
+public struct GameState: Sendable, Hashable, Codable {
+    public struct Player: Sendable, Hashable, Codable {
         public internal(set) var hand: [Card]
         public internal(set) var hasOpened: Bool
         public internal(set) var turnsTaken: Int
@@ -15,7 +15,7 @@ public struct GameState: Sendable, Hashable {
         }
     }
 
-    public enum Phase: Sendable, Hashable {
+    public enum Phase: Sendable, Hashable, Codable {
         /// The current player must draw.
         case draw
         /// The current player has drawn and may meld / extend / swap jokers, then must discard.
@@ -122,7 +122,7 @@ public enum Action: Sendable, Hashable, CustomStringConvertible {
 }
 
 /// Public events. Stock draws don't reveal the card.
-public enum Event: Sendable, Hashable {
+public enum Event: Sendable, Hashable, Codable {
     case drewStock(player: Int)
     case drewDiscard(player: Int, card: Card)
     case melded(player: Int, melds: [Meld], opening: Bool)

@@ -39,7 +39,7 @@ scala-quaranta/
 │   │   └── AI/                  # TurnPolicy protocol + Easy/Medium/Hard players
 │   └── Tests/ScalaEngineTests/  # `swift test` — fast, deterministic, no simulator
 └── App/                         # SwiftUI app target (thin layer over ScalaEngine)
-    ├── project.yml              # XcodeGen spec → regenerates App.xcodeproj
+    ├── project.yml              # XcodeGen spec → regenerates ScalaQuaranta.xcodeproj
     └── Sources/                 # Views, view models, table layout, assets catalog
 ```
 
@@ -59,15 +59,15 @@ swift test --filter MeldSolver # target a suite
 ### App (requires XcodeGen + simulator)
 ```bash
 brew install xcodegen         # one-time
-cd App && xcodegen generate   # (re)build App.xcodeproj from project.yml
-xcodebuild -project App/App.xcodeproj -scheme App \
+cd App && xcodegen generate   # (re)build ScalaQuaranta.xcodeproj from project.yml
+xcodebuild -project App/ScalaQuaranta.xcodeproj -scheme ScalaQuaranta \
   -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 ### Simulator run + visual verification
 ```bash
 xcrun simctl boot "iPhone 17"
-xcrun simctl install booted <path/to/App.app>
+xcrun simctl install booted <path/to/ScalaQuaranta.app>
 xcrun simctl launch booted <bundle-id>
 xcrun simctl io booted screenshot /tmp/table.png   # then Read the PNG to inspect layout
 ```
@@ -76,12 +76,17 @@ splash and setup: `-autostart YES -players 2..4 -difficulty easy|medium|hard -se
 -prefillTurns N -showReasoning YES`. `-prefillTurns` pre-plays N turns with Medium for every
 seat (including yours) so the table has melds; it can occasionally finish the game. First
 launch after install takes a few seconds: wait ~8 s before taking a screenshot.
-Card art: `App/scripts/make-card-assets.sh` regenerates `Assets.xcassets` (deduped Hearts,
-downscaled to 600 px) and the app icon from `assets/cards/`.
+Card art: `App/scripts/make-card-assets.sh` regenerates the card images in `Assets.xcassets` from
+`assets/cards/`. App icon: `App/scripts/make-app-icon.sh` renders the SwiftUI view `AppIconArt`
+(`Views/AppIconArt.swift`, the splash `Logo` + name) to a 1024 px opaque PNG — re-run it after
+changing the logo. The launch screen is the `LaunchBackground` colour (felt green), so there's no
+white flash before the splash.
 
 UI automation flows live in an **XCUITest** target (`App/UITests`: splash→setup→table, a full
 human turn round-trip with the AI reasoning log, a seeded 40-point opening + undo, drag-to-reorder,
-the ambiguous-joker picker, the discard-pickup banner, and hiding the results to view the table). The hand overlaps, so tests tap a card's visible left
+the ambiguous-joker picker, the discard-pickup banner, hiding the results to view the table, and
+resume-after-relaunch + stats). Taps right after splash → home can be swallowed by the fade:
+use `tapDeal`.. The hand overlaps, so tests tap a card's visible left
 strip, not its center. Seeded scenarios were found by scripting the engine (2 players: even seed
 ⇒ you move first). Action-sheet buttons appear twice in the accessibility tree: use `.firstMatch`.
 
@@ -93,6 +98,13 @@ leak nothing. Lay out with `.position`, not `.offset` — matched geometry reads
 Previews that aren't the real card (joker-choice picker, announcement banner) set
 `cardNamespace` to nil so they don't steal the flight. Table rows take melds by value: undo can
 shrink the table before stale rows are torn down.
+
+Saving & stats: `GameStore` keeps the unfinished game as JSON in Application Support
+(`GameState` is `Codable`; the AI's RNG is saved too, so play continues identically); saved on
+deal, after every turn, after your draw, and when the app leaves the foreground. `StatsStore`
+(UserDefaults) records a game when it ends or is abandoned for a new one (a loss). Scripted
+launches (`-autostart`) never persist; `-resetState YES` clears both at launch (UI tests).
+Pacing lives in `GameConfig` (`aiStepDelay` 0.9 s, `flightSeconds` 0.75; `-fastAI` shrinks both).
 
 Table UX: computers get random Italian names (seeded from the deal seed, so UI tests are stable);
 each seat has a colour (`seatColor`) used on its badge and on the group of melds it laid
@@ -196,10 +208,14 @@ seeded games; AI never makes an illegal move; opening always ≥40).
 
 ## Assets
 
-Card images in [`assets/cards/`](assets/cards/) named `<Suit>_<Rank>_black.png`
-(suits: Clubs, Diamonds, Hearts, Spades; ranks 2–10, A, Jack, Queen, King) plus
-`card_back.png` and `joker.png`. The Hearts suit contains byte-identical ` 1.png`/` 2.png` duplicates; the asset script
-uses only the canonical 13.
+Card art in [`assets/cards/`](assets/cards/): an SVG deck by Adrian Kennard (www.me.uk/cards, CC0),
+files named `<rank><suit>.svg` (ranks `A 2–9 T J Q K`, suits `C D H S`), backs `1B`/`2B`, jokers
+`1J`/`2J`. `App/scripts/make-card-assets.sh` builds the catalog (asset names like `Hearts_10`,
+`card_back`, `joker`; vector-preserving); `BACK`/`JOKER` at its top choose the
+designs (red back, colour joker). Each SVG is first run through `flatten-svg.py`: Apple's SVG
+renderer misplaces `<symbol>`/`<use>` instances (pips and corner indices land zoomed and
+offset), so every use is inlined as a transformed group. Check new art by rasterising it with
+AppKit (same renderer as iOS), not a browser. Cards are 2.5 × 3.5 (`cardAspect` 1.4, corner 5%).
 
 ## Conventions
 

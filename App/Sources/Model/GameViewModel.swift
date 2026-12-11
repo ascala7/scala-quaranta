@@ -10,7 +10,7 @@ struct AILogEntry: Identifiable, Hashable {
     let lines: [String]
 }
 
-enum HandSort: String, CaseIterable {
+enum HandSort: String, CaseIterable, Codable {
     case suit, rank
 
     mutating func toggle() { self = self == .suit ? .rank : .suit }
@@ -101,21 +101,69 @@ final class GameViewModel {
                                "Giorgia", "Davide", "Bianca", "Enzo", "Rosa", "Franco", "Lucia", "Pietro",
                                "Vittoria", "Salvo", "Carla", "Nino", "Teresa", "Gianni", "Alessia", "Rocco"]
 
+    /// The computers' names for a deal (seeded, so a resumed game keeps them).
+    static func computerNames(for config: GameConfig) -> [Int: String] {
+        var nameRNG = SeededRNG(seed: config.seed ^ 0xA0C1)
+        let picked = italianNames.shuffled(using: &nameRNG)
+        return Dictionary(uniqueKeysWithValues: (1..<config.playerCount).map { ($0, picked[$0 - 1]) })
+    }
+
     init(config: GameConfig) {
         self.config = config
         showReasoning = config.showReasoning
         state = GameState.deal(playerCount: config.playerCount, seed: config.seed,
                                firstPlayer: Int(config.seed % UInt64(config.playerCount)))
         rng = SeededRNG(seed: config.seed ^ 0x5CA1A)
-        var nameRNG = SeededRNG(seed: config.seed ^ 0xA0C1)
-        let picked = Self.italianNames.shuffled(using: &nameRNG)
-        names = Dictionary(uniqueKeysWithValues: (1..<config.playerCount).map { ($0, picked[$0 - 1]) })
+        names = Self.computerNames(for: config)
         var p: [Int: any TurnPolicy] = [:]
         for seat in 1..<config.playerCount { p[seat] = config.difficulty.makePolicy() }
         policies = p
         prefill(turns: config.prefillTurns)
         // The dealt hand starts sorted by rank, then suit (the default sort).
         handOrder = handSort.sorted(state.players[human].hand)
+        save()
+    }
+
+    /// Picks a saved game back up exactly where it was left.
+    convenience init(saved: SavedGame) {
+        var config = saved.config
+        config.prefillTurns = 0
+        self.init(config: config)
+        state = saved.state
+        rng = saved.aiRNG
+        handSort = saved.handSort
+        handOrder = saved.handOrder
+        save()   // the designated init saved a fresh deal; put the real game back
+    }
+
+    // MARK: - Saving and stats
+
+    private var statsRecorded = false
+
+    /// Writes the game to disk (the app may be closed at any moment).
+    func save() {
+        guard config.persist, !state.isFinished else { return }
+        GameStore.save(SavedGame(config: config, state: state, aiRNG: rng, handOrder: handOrder,
+                                 handSort: handSort, savedAt: .now))
+    }
+
+    /// Records the finished game in the stats and drops the save. Runs once per game.
+    private func finishIfOver() {
+        guard state.isFinished, !statsRecorded else { return }
+        statsRecorded = true
+        guard config.persist else { return }
+        StatsStore.record(state, seat: human, difficulty: config.difficulty)
+        GameStore.clear()
+    }
+
+    /// Leaving an unfinished game for a new one: it counts as played and lost.
+    func abandon() {
+        stop()
+        guard !state.isFinished, !statsRecorded else { return }
+        statsRecorded = true
+        guard config.persist else { return }
+        StatsStore.record(state, seat: human, difficulty: config.difficulty)
+        GameStore.clear()
     }
 
     // MARK: - Derived state
@@ -182,29 +230,40 @@ final class GameViewModel {
         }
     }
 
-    var prompt: String {
+    /// The line under the table: either status (what's happening — always shown) or a tip
+    /// (what to do next — hidden when the player turns tips off).
+    struct Prompt: Equatable {
+        var text: String
+        var isTip = false
+        static func tip(_ text: String) -> Prompt { Prompt(text: text, isTip: true) }
+    }
+
+    var prompt: Prompt {
         switch state.phase {
         case .finished(let w):
-            return w == human ? "You closed — you win!" : w.map { "\(name(of: $0)) closed and wins." } ?? "No cards left — draw."
+            return Prompt(text: w == human ? "You closed — you win!"
+                          : w.map { "\(name(of: $0)) closed and wins." } ?? "No cards left — draw.")
         case _ where !isHumanTurn:
-            return "\(name(of: state.current)) is playing…"
+            return Prompt(text: "\(name(of: state.current)) is playing…")
         case .draw:
-            if me.hasOpened { return "Draw from the stock or take the discard." }
+            if me.hasOpened { return .tip("Draw from the stock or take the discard.") }
             if state.canDrawDiscard, let top = state.topDiscard {
-                return "Draw from the stock, or take the \(top) if you'll open with it."
+                return .tip("Draw from the stock, or take the \(top) if you'll open with it.")
             }
-            return "Draw from the stock."
+            return .tip("Draw from the stock.")
         case .play:
             if let must = state.mustOpenWith, staged.isEmpty {
-                return "You took the \(must): open with it this turn (or Undo)."
+                return Prompt(text: "You took the \(must): open with it this turn (or Undo).")
             }
             if !staged.isEmpty {
-                return me.hasOpened ? "Lay down your melds, or keep building."
-                    : "Opening: \(stagedPoints)/\(Rules.openingMinimum) points staged."
+                return me.hasOpened ? .tip("Lay down your melds, or keep building.")
+                    : Prompt(text: "Opening: \(stagedPoints)/\(Rules.openingMinimum) points staged.")
             }
-            if selected.count >= 3 { return "Tap Meld to group the selected cards." }
-            if selected.count == 1 { return me.hasOpened ? "Discard it, or tap a table meld to add it." : "Tap the discard pile to discard it." }
-            return "Select cards to meld, or one card to discard."
+            if selected.count >= 3 { return .tip("Tap Meld to group the selected cards.") }
+            if selected.count == 1 {
+                return .tip(me.hasOpened ? "Discard it, or tap a table meld to add it." : "Tap the discard pile to discard it.")
+            }
+            return .tip("Select cards to meld, or one card to discard.")
         }
     }
 
@@ -217,7 +276,8 @@ final class GameViewModel {
 
     func tapStock() {
         guard isHumanTurn, state.phase == .draw else { return }
-        perform(.drawStock, undoable: false)
+        _ = withAnimation(config.flight) { perform(.drawStock, undoable: false) }
+        save()
     }
 
     func tapDiscardPile() {
@@ -225,7 +285,7 @@ final class GameViewModel {
         switch state.phase {
         case .draw:
             // Undoable: the card was face up, so taking it back reveals nothing.
-            perform(.drawDiscard)
+            _ = withAnimation(config.flight) { perform(.drawDiscard) }
         case .play:
             discardSelected()
         default:
@@ -301,9 +361,12 @@ final class GameViewModel {
             flash("Lay down or cancel your staged melds first.")
             return
         }
-        if perform(.discard(card), undoable: false) {
+        let done = withAnimation(config.flight) { perform(.discard(card), undoable: false) }
+        if done {
             selected = []
             undoStack = []
+            finishIfOver()
+            save()
             runAI()
         }
     }
@@ -324,6 +387,7 @@ final class GameViewModel {
             if undoable { undoStack.append(state) }
             state = next
             message = nil
+            finishIfOver()
             return true
         } catch {
             flash(error.description.prefix(1).uppercased() + error.description.dropFirst() + ".")
@@ -370,6 +434,7 @@ final class GameViewModel {
         aiTask = Task { [weak self] in
             while let self, !Task.isCancelled, !self.state.isFinished, self.state.current != self.human {
                 await self.playAITurn(seat: self.state.current)
+                self.save()
             }
             self?.thinkingSeat = nil
         }
@@ -380,9 +445,14 @@ final class GameViewModel {
         thinkingSeat = seat
         try? await Task.sleep(for: config.aiStepDelay)
 
-        let draw = await decide(policy, seat: seat, drawing: true)
-        let taken = draw.actions == [.drawDiscard] ? state.topDiscard : nil
-        apply(draw, seat: seat, policy: policy)
+        // A resumed game can stop mid-turn, after the draw.
+        var draw = Decision(actions: [], trace: [])
+        var taken: Card?
+        if state.phase == .draw {
+            draw = await decide(policy, seat: seat, drawing: true)
+            taken = draw.actions == [.drawDiscard] ? state.topDiscard : nil
+            apply(draw, seat: seat, policy: policy)
+        }
         guard !state.isFinished, !Task.isCancelled else { return }
         if let taken {
             // Easy to miss at full speed: announce it and give the human time to see it.
@@ -395,7 +465,7 @@ final class GameViewModel {
         for action in play.actions {
             guard !Task.isCancelled else { return }
             apply(Decision(actions: [action], trace: []), seat: seat, policy: policy)
-            if case .discard = action {} else { try? await Task.sleep(for: config.aiStepDelay) }
+            try? await Task.sleep(for: config.aiStepDelay)
         }
         aiLog.append(AILogEntry(seat: seat, player: "\(name(of: seat)) (\(policy.name))", lines: draw.trace + play.trace))
         if aiLog.count > 60 { aiLog.removeFirst(aiLog.count - 60) }
@@ -420,7 +490,7 @@ final class GameViewModel {
         for action in decision.actions {
             do {
                 // Animated, so cards visibly travel between hands, piles and the table.
-                try withAnimation(.easeInOut(duration: 0.45)) { try state.apply(action) }
+                try withAnimation(config.flight) { try state.apply(action) }
             } catch {
                 // A policy emitting an illegal move is a bug; keep the game alive regardless.
                 assertionFailure("\(policy.name) illegal move \(action): \(error)")
@@ -429,6 +499,7 @@ final class GameViewModel {
                 return
             }
         }
+        finishIfOver()
     }
 
     private static func shortDescription(_ action: Action) -> String {

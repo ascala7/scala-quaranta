@@ -1,38 +1,84 @@
-- App has a welcome splash page with a generic logo
-- Starting a game:
-  - User can start a game with 2-4 players (other players must be computers)
-  - User can select computer difficulty as easy medium hard
-- The layout of the actual table in game should look similar but does not have to exactly looks like assets/examples/example-layout.png
-- Hand management:
-  - The hand is dealt sorted by number, then suit (aces first, jokers last); this is the
-    default sort
-  - The player can reorder their hand by dragging cards left/right. While dragging, the card
-    keeps its place in the fan's stacking order (it slides behind cards to its right and in
-    front of cards to its left), so the corners of the other cards stay visible; the dragged
-    card is raised and highlighted
-  - The hand can also be sorted by suit or by number; newly drawn cards are added at the right end
-- Card movements are animated so play is easy to follow: drawing, melding, adding to melds,
-  joker swaps and discarding — for the player and the computer opponents alike
+# Requirements
+
+Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
+
+## App and navigation
+
+- The app opens with a welcome splash page with a generic logo, then the Home screen
+- The app icon is the splash logo with the name "Scala 40"; the launch screen is the same green
+  as the splash, so opening the app doesn't flash white
+- Home screen:
+  - Resume the game in progress (shown with the opponents, difficulty, whose turn it is and how
+    many cards you hold)
+  - Start a new game: 2–4 players (you plus computers; no other humans), computer difficulty
+    Easy, Medium or Hard, and an option to show the AI's reasoning
+  - Starting a new game while one is in progress asks first, because the unfinished game counts
+    as a loss
+  - View stats
+- The table's menu and the results screen have a "Home" option; going Home keeps the game saved
+- Saving: the game in progress is saved as it's played. After leaving or closing the app, Home
+  offers to resume it exactly where it was left, including partway through a computer's turn
+- Stats across all games, viewable from Home:
+  - Games played, wins and win rate, and wins per difficulty
+  - Openings (games in which you opened), melds laid (opening melds included), and jokers used
+    (jokers you put on the table, in new melds or added to existing ones)
+  - A game abandoned for a new one counts as played and lost
+  - Stats can be reset
+
+## The table
+
+- The table should look similar to, but doesn't have to exactly match,
+  [assets/examples/example-layout.png](assets/examples/example-layout.png)
+- Computer opponents get random Italian names each game
+- Melds on the table show who laid them: grouped by player, labelled and colour-coded to match
+  that player's seat
+- The player can undo their melding actions within a turn (and taking the discard, since that
+  card was face up), until they discard
+- The AI's reasoning can be shown as a ticker on the table, with a full log from the menu
+
+## Hand management
+
+- The hand is dealt sorted by number, then suit (aces first, jokers last); this is the default sort
+- The hand can also be sorted by suit or by number; newly drawn cards are added at the right end
+- The player can reorder their hand by dragging cards left/right. While dragging, the card keeps
+  its place in the fan's stacking order (it slides behind cards to its right and in front of
+  cards to its left), so the corners of the other cards stay visible; the dragged card is raised
+  and highlighted
+
+## Following the play
+
+- Card movements are animated: drawing, melding, adding to melds, joker swaps and discarding,
+  for the player and the computers alike
+- Pacing: card movements are slow enough to follow (about ¾ s per flight) and computers pause
+  between actions
+- A line under the table shows what's happening (whose turn, opening points staged, who won)
+  and tips on what to do next. Tips can be turned off (Settings on Home, or the table's menu);
+  status lines always show
+- When it's the player's turn, a "Your turn" badge appears (with a haptic tap) and stays until
+  they draw
+- When a computer takes the discard, the player is told clearly: a banner showing the card and
+  who took it, a pause long enough to read it, and a note under that computer's seat
 - Jokers: when a joker's role is ambiguous (which end of a sequence it extends, which suit it
   stands for in a set, or whether the cards form a set or a sequence), the player chooses by
   tapping a preview of each option drawn as real cards (no system action sheet)
-- When a computer takes the discard, the player is told clearly (a banner showing the card and
-  who took it, a pause long enough to read it, and a note under that computer's seat)
-- Melds on the table show who laid them: grouped by player, labelled and colour-coded to match
-  that player's seat
-- Computer opponents get random Italian names each game
 - A player who hasn't opened may take the discard if they open with it that same turn (rule in
   [GAME_RULES.md](GAME_RULES.md#drawing)); the discard pile is highlighted only when that's possible
-- Computer opponents play like experienced players (Medium and Hard; Easy stays simple and beatable):
+
+## End of the deal
+
+- The results appear after a short pause, so the final play is visible first
+- The results can be hidden ("View table") to study the board, and shown again ("Results");
+  "Deal again" stays available
+- The cards the winner played on their closing turn (melds laid, cards added, the final
+  discard) are outlined, and everyone's remaining cards are turned face up
+
+## Computer opponents
+
+- Three difficulties with increasing technique (Easy, Medium, Hard); see [docs/AI.md](docs/AI.md)
+- Medium and Hard play like experienced players (Easy stays simple and beatable):
   - They try to hold a set of four, so that at the end they have a spare card to discard
     (three-of-a-kind plus a pair can't close in one draw; four-of-a-kind plus a pair can)
   - They avoid discarding cards that could form a set or sequence with cards the next player
     has picked up from the discard pile, more strictly as that player gets closer to closing
   - They rarely keep two identical cards: the spare copy is discarded early, unless the two
     copies could each go into a different meld
-- When the deal ends, the player can see how it was won:
-  - The results appear after a short pause, so the final play is visible first
-  - The results can be hidden ("View table") to study the board, and shown again ("Results");
-    "Deal again" stays available
-  - The cards the winner played on their closing turn (melds laid, cards added, the final
-    discard) are outlined, and everyone's remaining cards are turned face up

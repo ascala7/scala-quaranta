@@ -1,8 +1,8 @@
 import SwiftUI
 import ScalaEngine
 
-/// Card height / width, matching the face artwork (655×930).
-let cardAspect: CGFloat = 930.0 / 655.0
+/// Card height / width, matching the artwork (2.5 × 3.5 in poker size; SVG viewBox 240×336).
+let cardAspect: CGFloat = 336.0 / 240.0
 
 extension Card {
     var assetName: String {
@@ -50,7 +50,7 @@ struct CardView: View {
     @Environment(\.cardNamespace) private var namespace
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: width * 0.08, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)   // the art's own rx 12/240
         let shown = faceUp ? card : nil
         // The image fills whatever frame it gets, so a card in flight scales smoothly between
         // sizes; the fixed outer frame sets its resting size.
