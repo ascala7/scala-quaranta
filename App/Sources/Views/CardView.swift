@@ -133,6 +133,6 @@ struct MeldView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Meld: " + meld.description)
+        .accessibilityLabel(meld.noun.capitalized + ": " + meld.description)
     }
 }

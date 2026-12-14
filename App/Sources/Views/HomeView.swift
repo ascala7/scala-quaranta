@@ -58,7 +58,7 @@ struct HomeView: View {
             Label("Game in progress", systemImage: "suit.spade.fill").font(.headline)
             Text("You vs \(opponents) · \(c.difficulty.title)")
                 .font(.subheadline)
-            Text("\(turn) · you hold \(state.players[0].hand.count) cards\(state.players[0].hasOpened ? ", opened" : "")")
+            Text("\(turn) · you hold \(state.players[0].hand.count) card\(state.players[0].hand.count == 1 ? "" : "s")\(state.players[0].hasOpened ? ", opened" : "")")
                 .font(.footnote).foregroundStyle(.secondary)
             Button(action: onResume) {
                 Text("Resume").font(.title3.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 6)
@@ -141,8 +141,8 @@ struct HomeView: View {
                 .font(.subheadline)
                 .accessibilityIdentifier("settings.noPlayableDiscards")
             Text(noPlayableDiscards
-                 ? "House rule: you can never discard a card that fits a meld on the table, even after opening — so hold back a card that fits nowhere to close with."
-                 : "Base rules: only players who haven't opened are barred from discarding a card that fits a meld on the table.")
+                 ? "House rule: you can never discard a card that fits a set or run on the table, even after opening — so hold back a card that fits nowhere to close with."
+                 : "Base rules: only players who haven't opened are barred from discarding a card that fits a set or run on the table.")
                 .font(.footnote).foregroundStyle(.secondary)
             Text("Applies to new games.")
                 .font(.footnote).foregroundStyle(.secondary)
@@ -188,7 +188,7 @@ struct StatsView: View {
                 }
                 Section {
                     row("Openings", stats.openings, id: "openings")
-                    row("Melds laid", stats.melds, id: "melds")
+                    row("Sets & runs laid", stats.melds, id: "melds")
                     row("Jokers used", stats.jokers, id: "jokers")
                 } header: {
                     Text("Your play")

@@ -47,8 +47,8 @@ extension Difficulty {
     var blurb: String {
         switch self {
         case .easy: "Greedy and careless — makes mistakes."
-        case .medium: "Exact meld search, counts cards, avoids feeding you."
-        case .hard: "Holds melds back and simulates plausible futures."
+        case .medium: "Finds the best sets and runs, counts cards, avoids feeding you."
+        case .hard: "Holds sets and runs back and simulates plausible futures."
         }
     }
 }

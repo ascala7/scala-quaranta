@@ -22,7 +22,7 @@ struct GreedyPolicy: TurnPolicy {
         let useful = after > before || extendsTable || opens
         if useful, Double.random(in: 0..<1, using: &rng) < noticeRate {
             return Decision(actions: [.drawDiscard], trace: [
-                "\(top) on the discard pile " + (opens ? "lets me open" : extendsTable ? "extends a table meld" : "completes a meld") + ": take it."])
+                "\(top) on the discard pile " + (opens ? "lets me open" : extendsTable ? "fits a set or run on the table" : "completes a set or run") + ": take it."])
         }
         return Decision(actions: [.drawStock], trace: [useful
             ? "Overlooked \(top) on the discard pile; draw from stock."

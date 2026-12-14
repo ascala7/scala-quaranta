@@ -230,6 +230,9 @@ AppKit (same renderer as iOS), not a browser. Cards are 2.5 × 3.5 (`cardAspect`
 
 ## Conventions
 
+- Player-facing text says **set / run** ("sets & runs"), never "meld" (`Meld.noun`,
+  `Meld.phrase`); "meld" stays the code term.
+
 - Keep `ScalaEngine` UI-free and side-effect-free where possible; `GameState`
   transitions are pure functions returning new state (easy to test and to drive from AI rollouts).
 - Prefer value types (`struct`/`enum`) for model and game state.

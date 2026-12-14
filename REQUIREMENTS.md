@@ -2,6 +2,12 @@
 
 Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
 
+## Wording
+
+- The app says **set** (same rank: 7♠ 7♥ 7♦) and **run** (a sequence in one suit: 5♥ 6♥ 7♥),
+  together "sets & runs", never "meld". The button that groups selected cards reads
+  **Make set** or **Make run** to match the selection; **Lay down** puts them on the table
+
 ## App and navigation
 
 - The app opens with a welcome splash page with a generic logo, then the Home screen
@@ -20,13 +26,13 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
   offers to resume it exactly where it was left, including partway through a computer's turn
 - Stats across all games, viewable from Home:
   - Games played, wins and win rate, and wins per difficulty
-  - Openings (games in which you opened), melds laid (opening melds included), and jokers used
-    (jokers you put on the table, in new melds or added to existing ones)
+  - Openings (games in which you opened), sets & runs laid (opening ones included), and jokers used
+    (jokers you put on the table, in new sets & runs or added to existing ones)
   - A game abandoned for a new one counts as played and lost
   - Stats can be reset
 - Settings on Home: show tips; and the house rule "no discarding playable cards" (on by
   default; see [GAME_RULES.md](GAME_RULES.md#discarding)). With it on, no one may discard a card
-  that fits a meld on the table even after opening, and you can't lay down cards so that only
+  that fits a set or run on the table even after opening, and you can't lay down cards so that only
   such cards are left. The rule applies to new games; a game in progress keeps the rule it
   started with
 
@@ -35,9 +41,9 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
 - The table should look similar to, but doesn't have to exactly match,
   [assets/examples/example-layout.png](assets/examples/example-layout.png)
 - Computer opponents get random Italian names each game
-- Melds on the table show who laid them: grouped by player, labelled and colour-coded to match
+- Sets & runs on the table show who laid them: grouped by player, labelled and colour-coded to match
   that player's seat
-- The player can undo their melding actions within a turn (and taking the discard, since that
+- The player can undo what they lay down or add within a turn (and taking the discard, since that
   card was face up), until they discard
 - The AI's reasoning can be shown as a ticker on the table, with a full log from the menu
 
@@ -52,7 +58,7 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
 
 ## Following the play
 
-- Card movements are animated: drawing, melding, adding to melds, joker swaps and discarding,
+- Card movements are animated: drawing, laying down, adding to sets & runs, joker swaps and discarding,
   for the player and the computers alike
 - Pacing: card movements are slow enough to follow (about ¾ s per flight) and computers pause
   between actions
@@ -74,7 +80,7 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
 - The results appear after a short pause, so the final play is visible first
 - The results can be hidden ("View table") to study the board, and shown again ("Results");
   "Deal again" stays available
-- The cards the winner played on their closing turn (melds laid, cards added, the final
+- The cards the winner played on their closing turn (sets & runs laid, cards added, the final
   discard) are outlined, and everyone's remaining cards are turned face up
 
 ## Computer opponents
@@ -83,10 +89,10 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
 - Medium and Hard play like experienced players (Easy stays simple and beatable):
   - Under base rules they try to hold a set of four, so that at the end they have a spare card
     to discard (three-of-a-kind plus a pair can't close in one draw; four-of-a-kind plus a pair
-    can). Under the house rule a meld of four or five is no spare, since the held-back card would
-    play on the meld just laid. They never count on one, and never lay down in a way that leaves
-    them without a legal discard (a run of six is fine: it is two melds of three)
+    can). Under the house rule a set or run of four or five is no spare, since the held-back card would
+    play on the set or run just laid. They never count on one, and never lay down in a way that leaves
+    them without a legal discard (a run of six is fine: it is two runs of three)
   - They avoid discarding cards that could form a set or sequence with cards the next player
     has picked up from the discard pile, more strictly as that player gets closer to closing
   - They rarely keep two identical cards: the spare copy is discarded early, unless the two
-    copies could each go into a different meld
+    copies could each go into a different set or run

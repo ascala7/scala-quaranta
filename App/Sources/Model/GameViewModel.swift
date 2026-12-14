@@ -257,15 +257,21 @@ final class GameViewModel {
                 return Prompt(text: "You took the \(must): open with it this turn (or Undo).")
             }
             if !staged.isEmpty {
-                return me.hasOpened ? .tip("Lay down your melds, or keep building.")
+                return me.hasOpened ? .tip("Lay down your sets & runs, or keep building.")
                     : Prompt(text: "Opening: \(stagedPoints)/\(Rules.openingMinimum) points staged.")
             }
-            if selected.count >= 3 { return .tip("Tap Meld to group the selected cards.") }
+            if selected.count >= 3 { return .tip("Tap \(groupButtonTitle) to group the selected cards.") }
             if selected.count == 1 {
-                return .tip(me.hasOpened ? "Discard it, or tap a table meld to add it." : "Tap the discard pile to discard it.")
+                return .tip(me.hasOpened ? "Discard it, or tap a set or run on the table to add it." : "Tap the discard pile to discard it.")
             }
-            return .tip("Select cards to meld, or one card to discard.")
+            return .tip("Select cards for a set or run, or one card to discard.")
         }
+    }
+
+    /// The group button names what the selection would make: all one rank (jokers aside) is a set.
+    var groupButtonTitle: String {
+        let ranks = Set(selected.compactMap { $0.face?.rank })
+        return ranks.count == 1 ? "Make set" : "Make run"
     }
 
     // MARK: - Human actions
@@ -349,7 +355,7 @@ final class GameViewModel {
                                            purpose: .extend(meldIndex: index, card: card), options: options)
             }
         } else {
-            flash("\(card) doesn't fit that meld.")
+            flash("\(card) doesn't fit that \(meld.noun).")
         }
     }
 
@@ -359,7 +365,7 @@ final class GameViewModel {
             return
         }
         guard staged.isEmpty else {
-            flash("Lay down or cancel your staged melds first.")
+            flash("Lay down or cancel your staged sets & runs first.")
             return
         }
         let done = withAnimation(config.flight) { perform(.discard(card), undoable: false) }
@@ -507,7 +513,7 @@ final class GameViewModel {
         switch action {
         case .drawStock: "drew"
         case .drawDiscard: "took discard"
-        case .meld(let ms): "laid \(ms.count) meld\(ms.count == 1 ? "" : "s")"
+        case .meld(let ms): "laid down \(Meld.phrase(ms))"
         case .extend(_, let c, _): "added \(c)"
         case .swapJoker(_, let c): "swapped \(c) for 🃏"
         case .discard(let c): "discarded \(c)"

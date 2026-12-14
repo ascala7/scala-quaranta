@@ -148,7 +148,7 @@ struct TableView: View {
                     let mine = table.filter { owners.indices.contains($0.offset) && owners[$0.offset] == seat }
                     if !mine.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
-                            OwnerTag(name: seat == game.human ? "Your melds" : "\(game.name(of: seat))'s melds",
+                            OwnerTag(name: seat == game.human ? "Your sets & runs" : "\(game.name(of: seat))'s sets & runs",
                                      color: seatColor(seat))
                             FlowLayout(spacing: 10) {
                                 ForEach(mine, id: \.offset) { i, meld in
@@ -165,7 +165,7 @@ struct TableView: View {
                     }
                 }
                 if game.state.table.isEmpty && game.staged.isEmpty {
-                    Text("No melds on the table yet")
+                    Text("No sets or runs on the table yet")
                         .font(.footnote)
                         .foregroundStyle(.white.opacity(0.45))
                         .frame(maxWidth: .infinity, minHeight: 120)
@@ -257,7 +257,7 @@ struct TableView: View {
                 }
                 if game.isHumanTurn && game.state.phase == .play {
                     if game.selected.count >= 3 {
-                        PillButton(title: "Meld", symbol: "rectangle.stack.badge.plus", id: "button.meld") {
+                        PillButton(title: game.groupButtonTitle, symbol: "rectangle.stack.badge.plus", id: "button.meld") {
                             withAnimation(.snappy) { game.stageSelection() }
                         }
                     }
@@ -668,7 +668,7 @@ private struct GameOverView: View {
                         HStack {
                             Text(game.name(of: seat))
                             Spacer()
-                            Text(seat == winner ? "closed" : "\(game.state.players[seat].hand.count) cards · \(game.state.handValue(of: seat)) pts")
+                            Text(seat == winner ? "closed" : "\(game.state.players[seat].hand.count) card\(game.state.players[seat].hand.count == 1 ? "" : "s") · \(game.state.handValue(of: seat)) pts")
                                 .monospacedDigit()
                         }
                         .font(.subheadline)

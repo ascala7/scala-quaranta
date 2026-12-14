@@ -16,7 +16,7 @@ struct TurnPlan: Sendable {
     var summary: String {
         var parts: [String] = []
         if !laid.isEmpty { parts.append("lay \(laid.map(\.description).joined(separator: " "))") }
-        if !extensions.isEmpty { parts.append("extend with \(extensions.map(\.description).joined(separator: " "))") }
+        if !extensions.isEmpty { parts.append("add \(extensions.map(\.description).joined(separator: " "))") }
         if !swaps.isEmpty { parts.append("swap \(swaps.map(\.description).joined(separator: " ")) for jokers") }
         parts.append(closes ? "discard \(discard) and CLOSE" : "discard \(discard)")
         return parts.joined(separator: ", ")

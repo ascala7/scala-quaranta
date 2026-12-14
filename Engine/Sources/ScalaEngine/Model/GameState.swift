@@ -126,9 +126,9 @@ public enum Action: Sendable, Hashable, CustomStringConvertible {
         switch self {
         case .drawStock: "draw from stock"
         case .drawDiscard: "draw from discard"
-        case .meld(let ms): "meld \(ms.map(\.description).joined(separator: " "))"
-        case .extend(let i, let c, let r): "add \(c) to meld #\(i) → \(r)"
-        case .swapJoker(let i, let c): "swap \(c) for joker in meld #\(i)"
+        case .meld(let ms): "lay down \(ms.map(\.description).joined(separator: " "))"
+        case .extend(let i, let c, let r): "add \(c) to table #\(i) → \(r)"
+        case .swapJoker(let i, let c): "swap \(c) for the joker in table #\(i)"
         case .discard(let c): "discard \(c)"
         }
     }
@@ -182,10 +182,10 @@ public enum RuleViolation: Error, Sendable, Hashable, CustomStringConvertible {
         case .mustOpenWithDiscardCard(let c): "you took \(c) from the discard pile, so you must open with it this turn"
         case .mustOpenFirst: "must open before extending or swapping on the table"
         case .openingTooLow(let p): "opening is \(p) points; need \(Rules.openingMinimum)"
-        case .emptyMeld: "no melds given"
-        case .noSuchMeld(let i): "no meld #\(i) on the table"
+        case .emptyMeld: "no sets or runs given"
+        case .noSuchMeld(let i): "no set or run #\(i) on the table"
         case .illegalExtension: "that card can't be added there"
-        case .noJokerFor(let c): "no joker on that meld stands for \(c)"
+        case .noJokerFor(let c): "no joker in that set or run stands for \(c)"
         case .mustKeepCardToDiscard: "must keep a card to discard"
         case .cannotDiscardJokerBeforeOpening: "can't discard a joker before opening"
         case .cannotDiscardPlayableBeforeOpening(let c): "can't discard \(c): it plays on the table and you haven't opened"

@@ -12,7 +12,7 @@ public struct MeldPartition: Sendable, Hashable, CustomStringConvertible {
     public var description: String {
         let m = melds.map(\.description).joined(separator: " ")
         return "\(m) | deadwood: \(deadwood.sorted().map(\.description).joined(separator: " "))"
-            + " (meld \(meldPoints) pts, deadwood \(deadwoodValue))"
+            + " (sets & runs \(meldPoints) pts, left over \(deadwoodValue))"
     }
 }
 

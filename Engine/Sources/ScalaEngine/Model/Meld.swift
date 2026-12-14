@@ -202,3 +202,22 @@ func combinations<T>(_ items: [T], _ k: Int) -> [[T]] {
     }
     return out
 }
+
+// MARK: - Wording shown to players ("set" and "run"; "meld" is code-only)
+
+extension Meld {
+    /// "set" or "run".
+    public var noun: String {
+        if case .set = kind { "set" } else { "run" }
+    }
+
+    /// "a set", "2 runs", "a set and 2 runs".
+    public static func phrase(_ melds: [Meld]) -> String {
+        let sets = melds.filter { if case .set = $0.kind { true } else { false } }.count
+        let runs = melds.count - sets
+        func count(_ n: Int, _ noun: String) -> String? {
+            n == 0 ? nil : n == 1 ? "a \(noun)" : "\(n) \(noun)s"
+        }
+        return [count(sets, "set"), count(runs, "run")].compactMap { $0 }.joined(separator: " and ")
+    }
+}
