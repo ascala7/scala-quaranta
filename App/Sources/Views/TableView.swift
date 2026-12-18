@@ -321,7 +321,8 @@ struct TableView: View {
                     }
                 }
             }
-            .frame(minHeight: 34)
+            // No reserved height: an empty row collapses, so the tips sit right above the hand.
+            // When buttons appear the table area above gives up the room, not the hand.
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.55), value: game.isHumanTurn && game.state.phase == .draw)
         .sensoryFeedback(.impact(weight: .medium), trigger: game.isHumanTurn && game.state.phase == .draw) { _, mine in mine }

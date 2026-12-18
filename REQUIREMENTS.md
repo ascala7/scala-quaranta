@@ -11,7 +11,9 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
 ## App and navigation
 
 - The app opens with a welcome splash page with a generic logo, then the Home screen
-- The app icon is the splash logo with the name "Scala 40"; the launch screen is the same green
+- The game is called "Scala Quaranta" everywhere the player sees its name (home screen, icon,
+  splash, Home)
+- The app icon is the splash logo with the name "Scala Quaranta"; the launch screen is the same green
   as the splash, so opening the app doesn't flash white
 - Home screen:
   - Resume the game in progress (shown with the opponents, difficulty, whose turn it is and how

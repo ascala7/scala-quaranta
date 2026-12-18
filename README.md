@@ -1,6 +1,6 @@
 # Scala Quaranta
 
-Scala 40, the Italian rummy game, as a native iPhone app (SwiftUI): you against one to three
+Scala Quaranta (Scala 40), the Italian rummy game, as a native iPhone app (SwiftUI): you against one to three
 computer opponents at Easy, Medium or Hard.
 
 - [Game rules](GAME_RULES.md)

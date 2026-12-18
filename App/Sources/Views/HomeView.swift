@@ -146,7 +146,7 @@ struct HomeView: View {
                 Image(systemName: "book.fill").font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("How to play").font(.headline)
-                    Text("The rules of Scala 40").font(.footnote).foregroundStyle(.secondary)
+                    Text("The rules of Scala Quaranta").font(.footnote).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.secondary)

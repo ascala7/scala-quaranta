@@ -43,16 +43,20 @@ struct AppIconArt: View {
         ZStack {
             RadialGradient(colors: [Color(red: 0.12, green: 0.52, blue: 0.27), Color(red: 0.02, green: 0.25, blue: 0.11)],
                            center: .center, startRadius: 60, endRadius: 760)
-            VStack(spacing: 34) {
+            VStack(spacing: 30) {
                 Logo()
-                    .scaleEffect(3.2)
-                    .frame(height: 170 * 3.2)
-                Text("Scala 40")
-                    .font(.system(size: 200, weight: .heavy, design: .serif))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.35), radius: 8, y: 6)
+                    .scaleEffect(2.6)
+                    .frame(height: 170 * 2.6)
+                // Two lines: "Scala Quaranta" on one line would be too small to read on a phone.
+                VStack(spacing: -24) {
+                    Text("Scala")
+                    Text("Quaranta")
+                }
+                .font(.system(size: 170, weight: .heavy, design: .serif))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.35), radius: 8, y: 6)
             }
-            .offset(y: 16)
+            .offset(y: 10)
         }
         .frame(width: Self.size, height: Self.size)
     }
