@@ -44,6 +44,7 @@ struct TableView: View {
                     HandView(game: game, cardWidth: handWidth)
                         .frame(height: handWidth * cardAspect + 20)
                 }
+                .frame(width: w)   // nothing (long text, a wide badge) may widen the table past the screen
 
                 if let left = seats.left {
                     SideOpponent(game: game, seat: left, edge: .leading, cardWidth: w * 0.11)
@@ -72,6 +73,10 @@ struct TableView: View {
             }
         }
         .environment(\.cardNamespace, cardSpace)
+        // The table is laid out edge to edge around fixed-size cards: text follows the iPhone's
+        // Text Size up to the largest standard size, not the accessibility sizes, which would
+        // crowd the cards out. Home and the rules scale fully.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .task(id: game.state.isFinished) {
             // Let the final play land before covering the table with the results.
             guard game.state.isFinished, game.resultsPanel == .pending else { return }
@@ -464,7 +469,10 @@ private struct OpponentBadge: View {
                         .accessibilityLabel("opened")
                 }
             }
-            .fixedSize()   // never wrap the name or the card count
+            // Never wrap the name or the card count; at large text sizes shrink rather than push
+            // the top bar off the screen.
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             // No "last move" line: side seats have no room for one, so no seat shows it (the
             // table, the discard pile and the pickup banner show what happened).
         }
