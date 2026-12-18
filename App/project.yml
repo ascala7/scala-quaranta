@@ -29,6 +29,9 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
         UIStatusBarStyle: UIStatusBarStyleLightContent
+        # Export compliance: the app uses no encryption beyond what iOS itself provides (it makes
+        # no network connections), so App Store Connect needn't ask on every upload.
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
         PRODUCT_NAME: ScalaQuaranta
