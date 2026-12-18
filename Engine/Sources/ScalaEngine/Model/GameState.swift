@@ -153,7 +153,6 @@ public enum RuleViolation: Error, Sendable, Hashable, CustomStringConvertible {
     case cardNotInHand(Card)
     case duplicateCard(Card)
     case discardPileEmpty
-    case mustOpenBeforeDrawingDiscard
     /// An unopened player took this card from the discard pile and must use it in their opening.
     case mustOpenWithDiscardCard(Card)
     case mustOpenFirst
@@ -178,7 +177,6 @@ public enum RuleViolation: Error, Sendable, Hashable, CustomStringConvertible {
         case .cardNotInHand(let c): "\(c) is not in hand"
         case .duplicateCard(let c): "\(c) used twice"
         case .discardPileEmpty: "the discard pile is empty"
-        case .mustOpenBeforeDrawingDiscard: "before opening, you can only take the discard if you open with it this turn"
         case .mustOpenWithDiscardCard(let c): "you took \(c) from the discard pile, so you must open with it this turn"
         case .mustOpenFirst: "must open before extending or swapping on the table"
         case .openingTooLow(let p): "opening is \(p) points; need \(Rules.openingMinimum)"

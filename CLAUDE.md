@@ -73,7 +73,8 @@ xcrun simctl io booted screenshot /tmp/table.png   # then Read the PNG to inspec
 ```
 Bundle id `dev.scalaquaranta.app`. **Launch arguments** (for screenshots / UI tests) skip the
 splash and setup: `-autostart YES -players 2..4 -difficulty easy|medium|hard -seed N -fastAI YES
--prefillTurns N -showReasoning YES`. `-prefillTurns` pre-plays N turns with Medium for every
+-prefillTurns N -developerMode YES -showReasoning YES` (AI reasoning is a Debug-build developer
+option: `Settings.developerMode`, off by default, absent in Release). `-prefillTurns` pre-plays N turns with Medium for every
 seat (including yours) so the table has melds; it can occasionally finish the game. First
 launch after install takes a few seconds: wait ~8 s before taking a screenshot.
 Card art: `App/scripts/make-card-assets.sh` regenerates the card images in `Assets.xcassets` from
@@ -139,6 +140,9 @@ form the stock, top card flipped to start the discard pile.
   `TurnRules.canOpen(taking:hand:)` / `opening(using:hand:)`, `GameState.mustOpenWith`,
   `MeldSolver.bestOpening(_:including:)`.
 - **Engine interpretation:** if discard bans leave no legal card, any card may be discarded.
+  Taking the discard before opening is never refused up front (`drawDiscard`); the player must
+  then open with it (`mustOpenWith`) or has no legal move, and the app's Undo returns the card.
+  `canDrawDiscard` means "taking it can lead to a legal turn": the AIs take it only then.
 - **House rule (default, `RuleOptions.noPlayableDiscards`):** playable cards can never be discarded,
   closing included; a melding action that leaves no legal discard is refused
   (`.mustKeepDiscardableCard`), and the any-card fallback applies only if nothing was melded this

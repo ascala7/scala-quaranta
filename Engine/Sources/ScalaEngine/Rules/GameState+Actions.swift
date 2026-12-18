@@ -107,7 +107,10 @@ extension GameState {
                                        melded: meldedThisTurn)
     }
 
-    /// Opened players may always take the discard; others only to open with it this turn.
+    /// Whether taking the discard can lead to a legal turn: always once opened; before opening,
+    /// only if an opening with it is possible. Computer players take it only then. The engine
+    /// itself lets anyone take it (see `drawDiscard`): an unopened player who can't open with it
+    /// is left with no legal move, and the app's Undo gives the card back.
     public var canDrawDiscard: Bool {
         guard phase == .draw, let top = topDiscard else { return false }
         return currentPlayer.hasOpened
@@ -177,11 +180,9 @@ extension GameState {
 
     private mutating func drawDiscard() throws(RuleViolation) {
         guard phase == .draw else { throw .wrongPhase }
-        guard let top = topDiscard else { throw .discardPileEmpty }
-        guard currentPlayer.hasOpened
-                || TurnRules.canOpen(taking: top, hand: currentPlayer.hand, table: table, rules: rules) else {
-            throw .mustOpenBeforeDrawingDiscard
-        }
+        // Before opening the card must be used to open this turn — enforced when melding and
+        // discarding (`mustOpenWith`), not here: players find out for themselves (and undo).
+        guard topDiscard != nil else { throw .discardPileEmpty }
         let card = discardPile.removeLast()
         players[current].hand.append(card)
         takenFromDiscard = card

@@ -248,8 +248,8 @@ final class GameViewModel {
             return Prompt(text: "\(name(of: state.current)) is playing…")
         case .draw:
             if me.hasOpened { return .tip("Draw from the stock or take the discard.") }
-            if state.canDrawDiscard, let top = state.topDiscard {
-                return .tip("Draw from the stock, or take the \(top) if you'll open with it.")
+            if let top = state.topDiscard {
+                return .tip("Draw from the stock, or take the \(top) if you can open with it.")
             }
             return .tip("Draw from the stock.")
         case .play:
@@ -402,11 +402,13 @@ final class GameViewModel {
         }
     }
 
+    /// Shows a message long enough to read (about 4–10 s by length); the ✕ dismisses it sooner.
     private func flash(_ text: String) {
         message = text
         messageTask?.cancel()
+        let seconds = min(10, max(4, 2 + Double(text.count) * 0.06))
         messageTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
             self?.message = nil
         }

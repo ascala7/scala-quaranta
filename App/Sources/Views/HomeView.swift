@@ -13,7 +13,10 @@ struct HomeView: View {
 
     @State private var confirmNewGame = false
     @AppStorage(Settings.showTipsKey) private var showTips = true
+    @AppStorage(Settings.tableCardSizeKey) private var tableCardSize = Settings.defaultTableCardSize
+    @AppStorage(Settings.handCardSizeKey) private var handCardSize = Settings.defaultHandCardSize
     @AppStorage(Settings.noPlayableDiscardsKey) private var noPlayableDiscards = true
+    @AppStorage(Settings.developerModeKey) private var developerMode = false
     @State private var showStats = false
 
     var body: some View {
@@ -35,12 +38,6 @@ struct HomeView: View {
                 .frame(maxWidth: 440)
                 .frame(maxWidth: .infinity)
             }
-        }
-        .confirmationDialog("Start a new game?", isPresented: $confirmNewGame, titleVisibility: .visible) {
-            Button("New game", role: .destructive) { deal() }
-                .accessibilityIdentifier("home.confirmNew")
-        } message: {
-            Text("The game in progress will be counted as a loss.")
         }
         .sheet(isPresented: $showStats) {
             StatsView(stats: stats, onReset: onResetStats)
@@ -92,8 +89,10 @@ struct HomeView: View {
                 Text(config.difficulty.blurb)
                     .font(.footnote).foregroundStyle(.secondary)
             }
-            Toggle("Show AI reasoning", isOn: $config.showReasoning)
-                .font(.subheadline)
+            if Settings.isDebugBuild && developerMode {
+                Toggle("Show AI reasoning", isOn: $config.showReasoning)
+                    .font(.subheadline)
+            }
             Button {
                 if resumable != nil { confirmNewGame = true } else { deal() }
             } label: {
@@ -103,6 +102,13 @@ struct HomeView: View {
             .buttonStyle(resumable == nil ? AnyPrimitiveButtonStyle(.borderedProminent) : AnyPrimitiveButtonStyle(.bordered))
             .tint(resumable == nil ? Color(red: 0.75, green: 0.1, blue: 0.15) : .white)
             .accessibilityIdentifier("setup.start")
+            // Anchored on the button: presents promptly, popping from where you tapped.
+            .confirmationDialog("Start a new game?", isPresented: $confirmNewGame, titleVisibility: .visible) {
+                Button("New game", role: .destructive) { deal() }
+                    .accessibilityIdentifier("home.confirmNew")
+            } message: {
+                Text("The game in progress will be counted as a loss.")
+            }
         }
         .padding(20)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -137,6 +143,11 @@ struct HomeView: View {
             Text("The line under the table telling you what to do next. What's happening (whose turn, your opening points, who won) always shows.")
                 .font(.footnote).foregroundStyle(.secondary)
             Divider().padding(.vertical, 6)
+            sizePicker("Table card size", $tableCardSize, id: "settings.tableCardSize")
+            sizePicker("Hand card size", $handCardSize, id: "settings.handCardSize")
+            Text("Also in the table's ⋯ menu, to adjust while playing. Text follows your iPhone's Text Size setting.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Divider().padding(.vertical, 6)
             Toggle("No discarding playable cards", isOn: $noPlayableDiscards)
                 .font(.subheadline)
                 .accessibilityIdentifier("settings.noPlayableDiscards")
@@ -146,9 +157,30 @@ struct HomeView: View {
                 .font(.footnote).foregroundStyle(.secondary)
             Text("Applies to new games.")
                 .font(.footnote).foregroundStyle(.secondary)
+            if Settings.isDebugBuild {
+                Divider().padding(.vertical, 6)
+                Toggle("Developer options", isOn: $developerMode)
+                    .font(.subheadline)
+                    .accessibilityIdentifier("settings.developer")
+                Text("Debug builds only: the AI reasoning toggle, ticker and log.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
         }
+        .onChange(of: developerMode) { _, on in if !on { config.showReasoning = false } }
         .padding(20)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func sizePicker(_ title: String, _ size: Binding<CardSize>, id: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.subheadline)
+            Picker(title, selection: size) {
+                ForEach(CardSize.allCases) { Text($0.short).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier(id)
+        }
+        .padding(.vertical, 2)
     }
 
     private func deal() {

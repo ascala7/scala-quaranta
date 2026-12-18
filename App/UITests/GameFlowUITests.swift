@@ -16,6 +16,7 @@ final class GameFlowUITests: XCTestCase {
         // The splash advances by itself after ~2 s (or on tap).
         let start = app.buttons["setup.start"]
         XCTAssertTrue(start.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.switches["Show AI reasoning"].exists, "AI reasoning is a developer option, off by default")
         tapDeal(app)
         XCTAssertTrue(app.descendants(matching: .any)["stock"].waitForExistence(timeout: 5))
     }
@@ -24,7 +25,8 @@ final class GameFlowUITests: XCTestCase {
     func testHumanTurnRoundTrip() {
         let app = XCUIApplication()
         app.launchArguments = ["-autostart", "YES", "-players", "2", "-difficulty", "easy",
-                               "-seed", "2", "-fastAI", "YES", "-showReasoning", "YES", "-showTips", "YES"]
+                               "-seed", "2", "-fastAI", "YES", "-showReasoning", "YES", "-showTips", "YES",
+                               "-developerMode", "YES"]
         app.launch()
         let stock = app.descendants(matching: .any)["stock"]
         XCTAssertTrue(stock.waitForExistence(timeout: 5))
@@ -42,7 +44,7 @@ final class GameFlowUITests: XCTestCase {
 
         // Either an unopened-discard rule toast appears (then pick another card) or play moves on.
         if app.staticTexts["toast"].waitForExistence(timeout: 1) {
-            app.staticTexts["toast"].tap()
+            app.buttons["toast.dismiss"].tap()
             hand.element(boundBy: hand.count - 1).tap()
             hand.element(boundBy: 0).tap()
             app.buttons["button.discard"].tap()
@@ -275,5 +277,30 @@ final class GameFlowUITests: XCTestCase {
         let status = app.staticTexts["prompt"]
         XCTAssertTrue(status.waitForExistence(timeout: 3))
         XCTAssertTrue(status.label.contains("/40"), status.label)
+    }
+
+    /// Before opening you may take a discard you can't open with; you're told to open with it,
+    /// can't discard, close the message with ✕, and Undo gives the card back.
+    func testTakingDiscardYouCannotOpenWithCanBeUndone() {
+        let app = launchSeeded(0)   // seed 0: your opening hand can't open with the turned-up card
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["stock"].waitForExistence(timeout: 8))
+        let hand = any.matching(NSPredicate(format: "identifier BEGINSWITH 'hand.card.'"))
+        XCTAssertEqual(hand.count, 13)
+        any["discardPile"].tap()
+        XCTAssertTrue(hand.element(boundBy: 13).waitForExistence(timeout: 3), "the discard was taken")
+        XCTAssertTrue(app.staticTexts["prompt"].label.contains("open with it"), app.staticTexts["prompt"].label)
+
+        // Discarding is refused until opening with it.
+        hand.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.3)).tap()
+        app.buttons["button.discard"].tap()
+        let toast = app.staticTexts["toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 2))
+        app.buttons["toast.dismiss"].tap()
+        XCTAssertFalse(toast.waitForExistence(timeout: 1), "the ✕ closes it")
+
+        app.buttons["button.undo"].tap()
+        XCTAssertFalse(hand.element(boundBy: 13).waitForExistence(timeout: 2), "Undo put the card back")
+        XCTAssertTrue(any["stock"].isHittable)
     }
 }

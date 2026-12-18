@@ -35,7 +35,7 @@ struct GameConfig: Hashable, Codable {
         }
         // Scripted launches don't touch the real saved game or stats.
         c.persist = !d.bool(forKey: "autostart")
-        if d.bool(forKey: "showReasoning") { c.showReasoning = true }
+        if Settings.developerMode, d.bool(forKey: "showReasoning") { c.showReasoning = true }
         c.prefillTurns = d.integer(forKey: "prefillTurns")
         return (c, d.bool(forKey: "autostart"))
     }
@@ -59,8 +59,57 @@ extension GameConfig {
 }
 
 /// App-wide preferences (UserDefaults keys for `@AppStorage`).
+/// Card size steps for the table and the hand (scales the default layout).
+enum CardSize: String, CaseIterable, Identifiable {
+    case small, medium, large, extraLarge
+
+    var id: Self { self }
+    var scale: CGFloat {
+        switch self {
+        case .small: 0.85
+        case .medium: 1
+        case .large: 1.2
+        case .extraLarge: 1.4
+        }
+    }
+    var title: String {
+        switch self {
+        case .small: "Small"
+        case .medium: "Medium"
+        case .large: "Large"
+        case .extraLarge: "Extra large"
+        }
+    }
+    var short: String {
+        switch self {
+        case .small: "S"
+        case .medium: "M"
+        case .large: "L"
+        case .extraLarge: "XL"
+        }
+    }
+}
+
 enum Settings {
+    #if DEBUG
+    static let isDebugBuild = true
+    #else
+    static let isDebugBuild = false
+    #endif
+
+    /// Developer options (the AI reasoning ticker and log): a switch in Debug builds only, off by
+    /// default; Release builds never show them. Launch argument: `-developerMode YES`.
+    static let developerModeKey = "developerMode"
+    static var developerMode: Bool {
+        isDebugBuild && UserDefaults.standard.bool(forKey: developerModeKey)
+    }
+
     static let showTipsKey = "showTips"
+    static let tableCardSizeKey = "tableCardSize"
+    static let handCardSizeKey = "handCardSize"
+    /// Table cards default a step up from the original layout (they were hard to read).
+    static let defaultTableCardSize = CardSize.large
+    static let defaultHandCardSize = CardSize.medium
     /// House rule: no discarding a card that plays on the table, even after opening (default on).
     /// Read when a game is dealt; each game keeps its rule in its saved state. Also a launch
     /// argument: `-noPlayableDiscards NO` plays the base rules.

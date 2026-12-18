@@ -11,6 +11,10 @@ struct TableView: View {
     @State private var confirmNewDeal = false
     /// The white "what to do next" line under the table (status lines always show).
     @AppStorage(Settings.showTipsKey) private var showTips = true
+    @AppStorage(Settings.developerModeKey) private var developerMode = false
+    private var developer: Bool { Settings.isDebugBuild && developerMode }
+    @AppStorage(Settings.tableCardSizeKey) private var tableCardSize = Settings.defaultTableCardSize
+    @AppStorage(Settings.handCardSizeKey) private var handCardSize = Settings.defaultHandCardSize
 
     /// Opponent seats by screen position, clockwise from the human at the bottom.
     private var seats: (left: Int?, top: Int?, right: Int?) {
@@ -31,12 +35,13 @@ struct TableView: View {
                 VStack(spacing: 6) {
                     topBar(width: w)
                         .padding(.horizontal, 12)
-                    tableArea(cardWidth: (w * 0.135).rounded())
+                    tableArea(cardWidth: (w * 0.135 * tableCardSize.scale).rounded())
                         .padding(.horizontal, sideInset)
                     controls
                         .padding(.horizontal, 12)
-                    HandView(game: game, cardWidth: min(w / 4.6, 100))
-                        .frame(height: min(w / 4.6, 100) * cardAspect + 20)
+                    let handWidth = (min(w / 4.6, 100) * handCardSize.scale).rounded()
+                    HandView(game: game, cardWidth: handWidth)
+                        .frame(height: handWidth * cardAspect + 20)
                 }
 
                 if let left = seats.left {
@@ -89,7 +94,9 @@ struct TableView: View {
 
     private func topBar(width: CGFloat) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Piles(game: game, cardWidth: (width * 0.15).rounded())
+            // Follows the table card size; capped so two opponents' fan and the buttons still fit.
+            Piles(game: game, cardWidth: (width * min(0.16 * tableCardSize.scale, 0.21)).rounded())
+                .fixedSize()
             Spacer(minLength: 0)
             if let top = seats.top {
                 TopOpponent(game: game, seat: top, cardWidth: (width * 0.075).rounded())
@@ -109,8 +116,18 @@ struct TableView: View {
                 .accessibilityIdentifier("button.undo")
                 Menu {
                     Toggle("Tips", systemImage: "lightbulb", isOn: $showTips)
-                    Toggle("AI reasoning ticker", isOn: $game.showReasoning)
-                    Button("AI reasoning log", systemImage: "brain") { game.showReasoningLog = true }
+                    Picker("Table cards", systemImage: "rectangle.grid.2x2", selection: $tableCardSize) {
+                        ForEach(CardSize.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                    Picker("Hand cards", systemImage: "hand.raised", selection: $handCardSize) {
+                        ForEach(CardSize.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                    if developer {
+                        Toggle("AI reasoning ticker", isOn: $game.showReasoning)
+                        Button("AI reasoning log", systemImage: "brain") { game.showReasoningLog = true }
+                    }
                     Button("New deal", systemImage: "arrow.clockwise") {
                         if game.state.isFinished { onNewGame() } else { confirmNewDeal = true }
                     }
@@ -197,7 +214,7 @@ struct TableView: View {
 
     private var controls: some View {
         VStack(spacing: 8) {
-            if game.showReasoning, let last = game.aiLog.last {
+            if developer, game.showReasoning, let last = game.aiLog.last {
                 Button { game.showReasoningLog = true } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(last.player).font(.caption2.weight(.bold)).foregroundStyle(.yellow)
@@ -292,7 +309,8 @@ private struct Piles: View {
 
     var body: some View {
         let drawing = game.isHumanTurn && game.state.phase == .draw
-        let canTakeDiscard = drawing && game.state.canDrawDiscard
+        // Before opening, taking it is allowed even if it can't open: the player finds out and undoes.
+        let canTakeDiscard = drawing && game.state.topDiscard != nil
         let canDiscard = game.isHumanTurn && game.state.phase == .play && game.selected.count == 1 && game.staged.isEmpty
         HStack(alignment: .top, spacing: 10) {
             VStack(spacing: 4) {
@@ -418,6 +436,7 @@ private struct OpponentBadge: View {
                         .accessibilityLabel("opened")
                 }
             }
+            .fixedSize()   // never wrap the name or the card count
             if let last = game.lastMove[seat] {
                 Text(last).font(.system(size: 9)).lineLimit(1).opacity(0.75)
             }
@@ -441,7 +460,8 @@ private struct TopOpponent: View {
         // Face down during play (order reveals nothing); face up and sorted once the deal is over.
         let cards = game.state.isFinished ? hand.sorted() : fanOrder(hand)
         VStack(spacing: 4) {
-            HStack(spacing: -cardWidth * 0.72) {
+            // Tighter while face down (only the count matters), so the bigger piles fit beside it.
+            HStack(spacing: -cardWidth * (game.state.isFinished ? 0.72 : 0.8)) {
                 ForEach(cards) { CardView(card: $0, faceUp: game.state.isFinished, width: cardWidth) }
             }
             OpponentBadge(game: game, seat: seat)
@@ -629,16 +649,28 @@ private struct Toast: View {
 
     var body: some View {
         VStack {
-            Text(text)
-                .font(.subheadline.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
-                .background(Color(red: 0.7, green: 0.12, blue: 0.12).opacity(0.95), in: Capsule())
-                .shadow(radius: 6)
-                .onTapGesture(perform: onTap)
-                .accessibilityIdentifier("toast")
+            HStack(alignment: .top, spacing: 8) {
+                Text(text)
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("toast")
+                Button(action: onTap) {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.bold))
+                        .frame(width: 28, height: 28)
+                        .background(.white.opacity(0.2), in: Circle())
+                }
+                .accessibilityLabel("Dismiss")
+                .accessibilityIdentifier("toast.dismiss")
+            }
+            .foregroundStyle(.white)
+            .padding(.leading, 16)
+            .padding(.trailing, 10)
+            .padding(.vertical, 10)
+            .background(Color(red: 0.7, green: 0.12, blue: 0.12).opacity(0.95),
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .shadow(radius: 6)
             Spacer()
         }
         .padding(.top, 150)

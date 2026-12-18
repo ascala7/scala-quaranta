@@ -17,7 +17,7 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
   - Resume the game in progress (shown with the opponents, difficulty, whose turn it is and how
     many cards you hold)
   - Start a new game: 2–4 players (you plus computers; no other humans), computer difficulty
-    Easy, Medium or Hard, and an option to show the AI's reasoning
+    Easy, Medium or Hard
   - Starting a new game while one is in progress asks first, because the unfinished game counts
     as a loss
   - View stats
@@ -30,6 +30,9 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
     (jokers you put on the table, in new sets & runs or added to existing ones)
   - A game abandoned for a new one counts as played and lost
   - Stats can be reset
+- Card size, separately for the table and the hand: Small, Medium, Large, Extra large (Home →
+  Settings, and the table's menu to adjust mid-game). Table cards default to Large, hand cards
+  to Medium. The stock and discard pile follow the table size. Other text follows the iPhone's Text Size setting
 - Settings on Home: show tips; and the house rule "no discarding playable cards" (on by
   default; see [GAME_RULES.md](GAME_RULES.md#discarding)). With it on, no one may discard a card
   that fits a set or run on the table even after opening, and you can't lay down cards so that only
@@ -45,7 +48,9 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
   that player's seat
 - The player can undo what they lay down or add within a turn (and taking the discard, since that
   card was face up), until they discard
-- The AI's reasoning can be shown as a ticker on the table, with a full log from the menu
+- Developer feature: the AI's reasoning can be shown as a ticker on the table, with a full log
+  from the menu. Only in Debug builds, behind a "Developer options" switch in Settings (off by
+  default); Release builds never show it
 
 ## Hand management
 
@@ -73,7 +78,11 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
   stands for in a set, or whether the cards form a set or a sequence), the player chooses by
   tapping a preview of each option drawn as real cards (no system action sheet)
 - A player who hasn't opened may take the discard if they open with it that same turn (rule in
-  [GAME_RULES.md](GAME_RULES.md#drawing)); the discard pile is highlighted only when that's possible
+  [GAME_RULES.md](GAME_RULES.md#drawing)). The app doesn't check this in advance or hint whether
+  it's possible: the player may take it, and if they can't open with it (40 points) they can't
+  end the turn, so they Undo, which puts the card back
+- Error messages (the red box) stay up long enough to read, longer for longer messages (about
+  4–10 s), and have an ✕ to dismiss them sooner
 
 ## End of the deal
 

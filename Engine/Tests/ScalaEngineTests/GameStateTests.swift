@@ -49,10 +49,15 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         #expect(GameState.deal(playerCount: 3, seed: 9) != GameState.deal(playerCount: 3, seed: 10))
     }
 
-    @Test func unopenedPlayerMustDrawFromStock() throws {
-        // A deal whose face-up card doesn't make an opening possible.
+    @Test func unopenedPlayerWhoCannotOpenWithTheDiscardIsStuckWithIt() throws {
+        // A deal whose face-up card doesn't make an opening possible. Taking it is allowed,
+        // but then the turn can't end: no discard until opening with it (the app offers Undo).
         let g = (UInt64(0)..<100).lazy.map { GameState.deal(playerCount: 2, seed: $0) }.first { !$0.canDrawDiscard }!
-        #expect(throws: RuleViolation.mustOpenBeforeDrawingDiscard) { try g.applying(.drawDiscard) }
+        let took = try g.applying(.drawDiscard)
+        #expect(took.mustOpenWith == g.topDiscard)
+        #expect(throws: RuleViolation.mustOpenWithDiscardCard(g.topDiscard!)) {
+            try took.applying(.discard(took.currentPlayer.hand[0]))
+        }
         let next = try g.applying(.drawStock)
         #expect(next.currentPlayer.hand.count == 14)
         #expect(next.phase == .play)
@@ -120,10 +125,9 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         #expect(next.mustOpenWith == nil)
         try next.apply(.discard(c("2C")))
 
-        // A card that doesn't make an opening possible can't be taken.
+        // A card that doesn't make an opening possible: computers won't take it.
         let useless = drawPosition(hand: "KS KD 9H 9C 9D QH QD QS 2C 5D 7H 4S JC", top: "3H")
         #expect(!useless.canDrawDiscard)
-        #expect(throws: RuleViolation.mustOpenBeforeDrawingDiscard) { try useless.applying(.drawDiscard) }
     }
 
     @Test func openingWithDiscardMustLeaveACardToDiscard() {
@@ -221,6 +225,15 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         // Base rules allow the 5th card as the closing discard.
         let base = try position(hand: "5H 6H 7H 8H 9H", opened: true).applying(.meld([meld("5H 6H 7H 8H")]))
         #expect(try base.applying(.discard(c("9H"))).winner == 0)
+    }
+
+    /// A position reported as a bug (2026-12-13): the K♣ can't open. Its only run needs the
+    /// hand's one joker (J♣ 🃏 K♣ = 30), leaving no other meld: 30 < 40.
+    @Test func discardThatCannotReachFortyIsRefused() {
+        let hand = Card.parse("AD 5D 4H 6H 6S 7S 8C 8H 9H 9D JC QH JK")
+        let k = c("KC")
+        #expect(!TurnRules.canOpen(taking: k, hand: hand, rules: .house))
+        #expect(MeldSolver.bestOpening(hand + [k]) == nil)
     }
 
     @Test func houseRuleFallbackWithoutMelding() throws {
