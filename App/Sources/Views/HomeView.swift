@@ -21,6 +21,14 @@ struct HomeView: View {
     @State private var showStats = false
     @State private var showRules = false
 
+    /// "Version 1.0.0 (1)": marketing version and build number, from Info.plist.
+    static var versionLine: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "Version \(version) (\(build))"
+    }
+
     var body: some View {
         ZStack {
             FeltBackground()
@@ -36,6 +44,10 @@ struct HomeView: View {
                     statsCard
                     rulesCard
                     settingsCard
+                    Text(Self.versionLine)
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.55))
+                        .accessibilityIdentifier("home.version")
                 }
                 .padding(24)
                 .frame(maxWidth: 440)

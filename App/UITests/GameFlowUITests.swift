@@ -356,5 +356,8 @@ final class GameFlowUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS[c] 'Be the first to get rid of all your cards'")).firstMatch.exists)
         app.buttons["Done"].tap()
         XCTAssertTrue(rules.waitForExistence(timeout: 3))
+        let version = app.staticTexts["home.version"]
+        XCTAssertTrue(version.exists)
+        XCTAssertTrue(version.label.hasPrefix("Version 1."), version.label)
     }
 }
