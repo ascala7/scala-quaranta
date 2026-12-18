@@ -81,7 +81,9 @@ Card art: `App/scripts/make-card-assets.sh` regenerates the card images in `Asse
 `assets/cards/`. App icon: `App/scripts/make-app-icon.sh` renders the SwiftUI view `AppIconArt`
 (`Views/AppIconArt.swift`, the splash `Logo` + name) to a 1024 px opaque PNG — re-run it after
 changing the logo. The launch screen is the `LaunchBackground` colour (felt green), so there's no
-white flash before the splash.
+white flash before the splash. App Store screenshots: `App/scripts/make-screenshots.sh` runs the
+`AppStoreScreenshots` UI test (seeded scenes, skipped in normal runs) on the iPhone 17 Pro Max
+(6.9", 1320 × 2868) and writes `assets/appstore/screenshots/1-splash.png … 8-rules.png`.
 
 UI automation flows live in an **XCUITest** target (`App/UITests`: splash→setup→table, a full
 human turn round-trip with the AI reasoning log, a seeded 40-point opening + undo, drag-to-reorder,
