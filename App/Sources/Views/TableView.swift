@@ -11,6 +11,7 @@ struct TableView: View {
     @State private var confirmNewDeal = false
     /// The white "what to do next" line under the table (status lines always show).
     @AppStorage(Settings.showTipsKey) private var showTips = true
+    @AppStorage(Settings.showTurnSummariesKey) private var showTurnSummaries = true
     @AppStorage(Settings.developerModeKey) private var developerMode = false
     private var developer: Bool { Settings.isDebugBuild && developerMode }
     @AppStorage(Settings.tableCardSizeKey) private var tableCardSize = Settings.defaultTableCardSize
@@ -77,8 +78,11 @@ struct TableView: View {
             try? await Task.sleep(for: .seconds(1.2))
             withAnimation { game.resultsPanel = .shown }
         }
-        .confirmationDialog("Start a new deal?", isPresented: $confirmNewDeal, titleVisibility: .visible) {
+        // Alerts, not confirmation dialogs: see HomeView (a dialog dismissed by tapping outside
+        // could swallow the next request).
+        .alert("Start a new deal?", isPresented: $confirmNewDeal) {
             Button("New deal", role: .destructive, action: onNewGame)
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("This game will be counted as a loss. (Home keeps it saved to resume later.)")
         }
@@ -116,6 +120,7 @@ struct TableView: View {
                 .accessibilityIdentifier("button.undo")
                 Menu {
                     Toggle("Tips", systemImage: "lightbulb", isOn: $showTips)
+                    Toggle("Turn summaries", systemImage: "text.alignleft", isOn: $showTurnSummaries)
                     Picker("Table cards", systemImage: "rectangle.grid.2x2", selection: $tableCardSize) {
                         ForEach(CardSize.allCases) { Text($0.title).tag($0) }
                     }
@@ -230,6 +235,28 @@ struct TableView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("reasoning.ticker")
+            }
+            if showTurnSummaries && !game.turnSummaries.isEmpty && !game.state.isFinished {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(game.turnSummaries.suffix(3)) { s in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Circle().fill(seatColor(s.seat)).frame(width: 7, height: 7)
+                            Text(s.text)
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.9))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .transition(.opacity)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 10))
+                .padding(.horizontal, seats.left == nil ? 0 : 22)   // clear of the side seats' cards
+                .animation(.easeOut, value: game.turnSummaries)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("turnSummaries")
             }
             // Easy to miss after a run of computer turns: a badge that stays until you draw.
             let yourDraw = game.isHumanTurn && game.state.phase == .draw && game.thinkingSeat == nil
@@ -437,9 +464,8 @@ private struct OpponentBadge: View {
                 }
             }
             .fixedSize()   // never wrap the name or the card count
-            if let last = game.lastMove[seat] {
-                Text(last).font(.system(size: 9)).lineLimit(1).opacity(0.75)
-            }
+            // No "last move" line: side seats have no room for one, so no seat shows it (the
+            // table, the discard pile and the pickup banner show what happened).
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 7)

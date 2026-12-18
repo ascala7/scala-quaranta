@@ -105,6 +105,8 @@ enum Settings {
     }
 
     static let showTipsKey = "showTips"
+    /// A line per computer turn under the table (default on).
+    static let showTurnSummariesKey = "showTurnSummaries"
     static let tableCardSizeKey = "tableCardSize"
     static let handCardSizeKey = "handCardSize"
     /// Table cards default a step up from the original layout (they were hard to read).

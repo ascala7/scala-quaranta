@@ -303,4 +303,58 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertFalse(hand.element(boundBy: 13).waitForExistence(timeout: 2), "Undo put the card back")
         XCTAssertTrue(any["stock"].isHittable)
     }
+
+    /// Regression: the new-game confirmation used to show only on every other Deal tap after
+    /// being dismissed. It must appear every time.
+    func testDealAsksEveryTimeWithAGameInProgress() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetState", "YES", "-fastAI", "YES"]
+        app.launch()
+        XCTAssertTrue(app.buttons["setup.start"].waitForExistence(timeout: 10))
+        tapDeal(app)
+        app.terminate()
+        app.launchArguments = ["-fastAI", "YES"]
+        app.launch()
+        XCTAssertTrue(app.buttons["home.resume"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1.5)   // let the splash → Home fade finish
+        for i in 0..<3 {
+            app.buttons["setup.start"].tap()
+            XCTAssertTrue(app.buttons["home.confirmNew"].firstMatch.waitForExistence(timeout: 3), "tap \(i)")
+            app.buttons["Cancel"].firstMatch.tap()
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+    }
+
+    /// After a computer's turn a one-line summary appears under the table; the setting hides it.
+    func testComputerTurnIsSummarisedUnlessTurnedOff() {
+        let app = launchSeeded(1)   // odd seed, 2 players: the computer moves first
+        let summaries = app.descendants(matching: .any)["turnSummaries"]
+        XCTAssertTrue(summaries.waitForExistence(timeout: 10))
+        XCTAssertTrue(summaries.label.contains("discarded the"), summaries.label)
+        app.terminate()
+
+        app.launchArguments += ["-showTurnSummaries", "NO"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["yourTurn"].waitForExistence(timeout: 10))
+        XCTAssertFalse(summaries.exists)
+    }
+
+    func testRulesOpenFromHome() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetState", "YES"]
+        app.launch()
+        let rules = app.buttons["home.rules"]
+        XCTAssertTrue(rules.waitForExistence(timeout: 10))
+        let page = app.navigationBars["How to play"]
+        app.swipeUp()   // the card sits below the fold
+        for _ in 0..<3 where !page.exists {   // a tap during the splash → Home fade can be swallowed
+            rules.tap()
+            _ = page.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(page.exists)
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] 'Be the first to get rid of all your cards'")).firstMatch.exists)
+        app.buttons["Done"].tap()
+        XCTAssertTrue(rules.waitForExistence(timeout: 3))
+    }
 }

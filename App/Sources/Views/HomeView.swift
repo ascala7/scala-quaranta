@@ -13,11 +13,13 @@ struct HomeView: View {
 
     @State private var confirmNewGame = false
     @AppStorage(Settings.showTipsKey) private var showTips = true
+    @AppStorage(Settings.showTurnSummariesKey) private var showTurnSummaries = true
     @AppStorage(Settings.tableCardSizeKey) private var tableCardSize = Settings.defaultTableCardSize
     @AppStorage(Settings.handCardSizeKey) private var handCardSize = Settings.defaultHandCardSize
     @AppStorage(Settings.noPlayableDiscardsKey) private var noPlayableDiscards = true
     @AppStorage(Settings.developerModeKey) private var developerMode = false
     @State private var showStats = false
+    @State private var showRules = false
 
     var body: some View {
         ZStack {
@@ -32,6 +34,7 @@ struct HomeView: View {
                     if let resumable { resumeCard(resumable.config, resumable.state) }
                     newGameCard
                     statsCard
+                    rulesCard
                     settingsCard
                 }
                 .padding(24)
@@ -39,6 +42,16 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        // An alert, not a confirmation dialog: a dialog dismissed by tapping outside it left the
+        // next Deal tap doing nothing (every other tap failed). An alert needs Cancel or New game.
+        .alert("Start a new game?", isPresented: $confirmNewGame) {
+            Button("New game", role: .destructive) { deal() }
+                .accessibilityIdentifier("home.confirmNew")
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The game in progress will be counted as a loss.")
+        }
+        .sheet(isPresented: $showRules) { RulesView() }
         .sheet(isPresented: $showStats) {
             StatsView(stats: stats, onReset: onResetStats)
                 .presentationDetents([.medium, .large])
@@ -102,13 +115,6 @@ struct HomeView: View {
             .buttonStyle(resumable == nil ? AnyPrimitiveButtonStyle(.borderedProminent) : AnyPrimitiveButtonStyle(.bordered))
             .tint(resumable == nil ? Color(red: 0.75, green: 0.1, blue: 0.15) : .white)
             .accessibilityIdentifier("setup.start")
-            // Anchored on the button: presents promptly, popping from where you tapped.
-            .confirmationDialog("Start a new game?", isPresented: $confirmNewGame, titleVisibility: .visible) {
-                Button("New game", role: .destructive) { deal() }
-                    .accessibilityIdentifier("home.confirmNew")
-            } message: {
-                Text("The game in progress will be counted as a loss.")
-            }
         }
         .padding(20)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -134,6 +140,24 @@ struct HomeView: View {
         .accessibilityIdentifier("home.stats")
     }
 
+    private var rulesCard: some View {
+        Button { showRules = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "book.fill").font(.title2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("How to play").font(.headline)
+                    Text("The rules of Scala 40").font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(.secondary)
+            }
+            .padding(18)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.rules")
+    }
+
     private var settingsCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Settings").font(.headline)
@@ -141,6 +165,11 @@ struct HomeView: View {
                 .font(.subheadline)
                 .accessibilityIdentifier("settings.tips")
             Text("The line under the table telling you what to do next. What's happening (whose turn, your opening points, who won) always shows.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Toggle("Turn summaries", isOn: $showTurnSummaries)
+                .font(.subheadline)
+                .accessibilityIdentifier("settings.turnSummaries")
+            Text("A line under the table for each computer's turn, e.g. \"Matteo drew and discarded the K♥\".")
                 .font(.footnote).foregroundStyle(.secondary)
             Divider().padding(.vertical, 6)
             sizePicker("Table card size", $tableCardSize, id: "settings.tableCardSize")
@@ -242,8 +271,9 @@ struct StatsView: View {
             .navigationTitle("Your stats")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
-            .confirmationDialog("Reset all stats?", isPresented: $confirmReset, titleVisibility: .visible) {
+            .alert("Reset all stats?", isPresented: $confirmReset) {
                 Button("Reset", role: .destructive) { onReset(); dismiss() }
+                Button("Cancel", role: .cancel) {}
             }
         }
     }

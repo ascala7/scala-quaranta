@@ -21,6 +21,8 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
   - Starting a new game while one is in progress asks first, because the unfinished game counts
     as a loss
   - View stats
+  - How to play: the rules as played in the app, using the set/run wording, including the
+    house rule when it's on
 - The table's menu and the results screen have a "Home" option; going Home keeps the game saved
 - Saving: the game in progress is saved as it's played. After leaving or closing the app, Home
   offers to resume it exactly where it was left, including partway through a computer's turn
@@ -73,7 +75,13 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
 - When it's the player's turn, a "Your turn" badge appears (with a haptic tap) and stays until
   they draw
 - When a computer takes the discard, the player is told clearly: a banner showing the card and
-  who took it, a pause long enough to read it, and a note under that computer's seat
+  who took it, and a pause long enough to read it
+- Every opponent's badge shows the same things wherever they sit: name, cards in hand, and
+  whether they've opened. There's no "last move" line (the side seats have no room for one); the
+  table, the discard pile and the pickup banner show what happened
+- Turn summaries: under the table, one line per computer turn since the player last discarded,
+  in that computer's colour, e.g. "Bianca drew, laid down a set and a run and discarded the 9♥".
+  On by default; can be turned off (Settings on Home, or the table's menu)
 - Jokers: when a joker's role is ambiguous (which end of a sequence it extends, which suit it
   stands for in a set, or whether the cards form a set or a sequence), the player chooses by
   tapping a preview of each option drawn as real cards (no system action sheet)

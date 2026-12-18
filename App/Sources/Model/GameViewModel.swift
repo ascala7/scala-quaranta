@@ -79,8 +79,9 @@ final class GameViewModel {
     private(set) var message: String?
     private(set) var aiLog: [AILogEntry] = []
     private(set) var thinkingSeat: Int?
-    /// Last thing each AI did, shown under its seat.
-    private(set) var lastMove: [Int: String] = [:]
+    /// One line per computer turn since the player last discarded, shown under the table
+    /// (if turn summaries are on), e.g. "Matteo drew, laid down a run and discarded the K♥".
+    private(set) var turnSummaries: [TurnSummary] = []
     /// Banner for notable computer moves (taking the discard).
     private(set) var announcement: Announcement?
     /// Computer players' names, by seat.
@@ -369,6 +370,7 @@ final class GameViewModel {
             return
         }
         let done = withAnimation(config.flight) { perform(.discard(card), undoable: false) }
+        if done { turnSummaries = [] }   // a new round of computer turns starts
         if done {
             selected = []
             undoStack = []
@@ -476,10 +478,36 @@ final class GameViewModel {
             apply(Decision(actions: [action], trace: []), seat: seat, policy: policy)
             try? await Task.sleep(for: config.aiStepDelay)
         }
+        turnSummaries.append(TurnSummary(seat: seat, text: Self.summary(
+            name: name(of: seat), drew: !draw.actions.isEmpty, taken: taken, actions: play.actions,
+            closed: state.winner == seat)))
         aiLog.append(AILogEntry(seat: seat, player: "\(name(of: seat)) (\(policy.name))", lines: draw.trace + play.trace))
         if aiLog.count > 60 { aiLog.removeFirst(aiLog.count - 60) }
-        lastMove[seat] = ([taken.map { "took \($0)" } ?? "drew"] + play.actions.map(Self.shortDescription))
-            .joined(separator: " · ")
+    }
+
+    /// "Matteo took the 7♥ from the discard pile, laid down a set and a run and discarded the K♥."
+    static func summary(name: String, drew: Bool, taken: Card?, actions: [Action], closed: Bool) -> String {
+        var parts: [String] = []
+        if drew { parts.append(taken.map { "took the \($0) from the discard pile" } ?? "drew") }
+        var melds: [Meld] = [], added: [Card] = [], swapped: [Card] = []
+        var discarded: Card?
+        for action in actions {
+            switch action {
+            case .meld(let ms): melds += ms
+            case .extend(_, let c, _): added.append(c)
+            case .swapJoker(_, let c): swapped.append(c)
+            case .discard(let c): discarded = c
+            case .drawStock, .drawDiscard: break
+            }
+        }
+        if !melds.isEmpty { parts.append("laid down \(Meld.phrase(melds))") }
+        if added.count == 1 { parts.append("added the \(added[0]) to the table") }
+        if added.count > 1 { parts.append("added \(added.count) cards to the table") }
+        if swapped.count == 1 { parts.append("swapped the \(swapped[0]) for a joker") }
+        if swapped.count > 1 { parts.append("swapped \(swapped.count) cards for jokers") }
+        if let discarded { parts.append(closed ? "discarded the \(discarded) and closed" : "discarded the \(discarded)") }
+        let list = parts.count > 1 ? parts.dropLast().joined(separator: ", ") + " and " + parts.last! : parts.first ?? "passed"
+        return "\(name) \(list)."
     }
 
     /// Runs the (possibly expensive) policy off the main actor.
@@ -511,17 +539,6 @@ final class GameViewModel {
         finishIfOver()
     }
 
-    private static func shortDescription(_ action: Action) -> String {
-        switch action {
-        case .drawStock: "drew"
-        case .drawDiscard: "took discard"
-        case .meld(let ms): "laid down \(Meld.phrase(ms))"
-        case .extend(_, let c, _): "added \(c)"
-        case .swapJoker(_, let c): "swapped \(c) for 🃏"
-        case .discard(let c): "discarded \(c)"
-        }
-    }
-
     /// Plays turns for every seat with Medium (fast) without animation, then advances to the
     /// human's next draw. Runs synchronously at launch — for demos and layout screenshots only.
     private func prefill(turns: Int) {
@@ -535,4 +552,11 @@ final class GameViewModel {
         }
         rng = r
     }
+}
+
+/// What one computer did on its turn, in words.
+struct TurnSummary: Identifiable, Equatable {
+    let id = UUID()
+    let seat: Int
+    let text: String
 }

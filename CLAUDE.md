@@ -234,6 +234,10 @@ AppKit (same renderer as iOS), not a browser. Cards are 2.5 × 3.5 (`cardAspect`
 
 ## Conventions
 
+- The in-app rules (`Views/RulesView.swift`, Home → How to play) summarise
+  [`GAME_RULES.md`](GAME_RULES.md) as played here: change both together.
+- Confirmations use `.alert` with an explicit Cancel, not `.confirmationDialog`: on iOS 27 a
+  dialog dismissed by tapping outside it made the next presentation fail (every other tap).
 - Player-facing text says **set / run** ("sets & runs"), never "meld" (`Meld.noun`,
   `Meld.phrase`); "meld" stays the code term.
 
