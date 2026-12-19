@@ -71,7 +71,7 @@ xcrun simctl install booted <path/to/ScalaQuaranta.app>
 xcrun simctl launch booted <bundle-id>
 xcrun simctl io booted screenshot /tmp/table.png   # then Read the PNG to inspect layout
 ```
-Bundle id `dev.scalaquaranta.app`. **Launch arguments** (for screenshots / UI tests) skip the
+Bundle id `com.scalaquaranta.app`. **Launch arguments** (for screenshots / UI tests) skip the
 splash and setup: `-autostart YES -players 2..4 -difficulty easy|medium|hard -seed N -fastAI YES
 -prefillTurns N -developerMode YES -showReasoning YES` (AI reasoning is a Debug-build developer
 option: `Settings.developerMode`, off by default, absent in Release). `-prefillTurns` pre-plays N turns with Medium for every

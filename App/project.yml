@@ -1,7 +1,7 @@
 # XcodeGen spec — run `xcodegen generate` in this folder after editing. Never hand-edit the .pbxproj.
 name: ScalaQuaranta
 options:
-  bundleIdPrefix: dev.scalaquaranta
+  bundleIdPrefix: com.scalaquaranta
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
@@ -41,10 +41,13 @@ targets:
     settings:
       base:
         PRODUCT_NAME: ScalaQuaranta
-        PRODUCT_BUNDLE_IDENTIFIER: dev.scalaquaranta.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.scalaquaranta.app
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
+        # Apple Developer team (developer.apple.com/account → Membership details). Kept here, not
+        # only in Xcode's Signing tab, because `xcodegen generate` rewrites the project.
+        DEVELOPMENT_TEAM: 96B5C853KW
   ScalaQuarantaUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -53,7 +56,7 @@ targets:
       - target: ScalaQuaranta
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.scalaquaranta.app.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.scalaquaranta.app.uitests
         TEST_TARGET_NAME: ScalaQuaranta
         GENERATE_INFOPLIST_FILE: YES
 schemes:

@@ -11,7 +11,7 @@ the screenshots in [`assets/appstore/screenshots/`](assets/appstore/screenshots/
       Don't set it only in Xcode's Signing tab: `xcodegen generate` rewrites the project and
       would drop it.
 - [ ] **Final bundle ID**, decided before the first upload — it can never change afterwards.
-      Currently `dev.scalaquaranta.app` (`PRODUCT_BUNDLE_IDENTIFIER` in `App/project.yml`;
+      Currently `com.scalaquaranta.app` (`PRODUCT_BUNDLE_IDENTIFIER` in `App/project.yml`;
       change the UI tests' `…app.uitests` ID and `bundleIdPrefix` there to match). Changing it later means a new app: no updates for existing
       players, and their saved games and stats stay behind.
 - [ ] **App Store Connect**: create the app with that bundle ID; check the name
