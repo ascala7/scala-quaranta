@@ -1,0 +1,69 @@
+# XcodeGen spec — run `xcodegen generate` in this folder after editing. Never hand-edit the .pbxproj.
+name: ScalaQuaranta
+options:
+  bundleIdPrefix: com.scalaquaranta
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+packages:
+  ScalaEngine:
+    path: ../Engine
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    # The version people see (App Store, Settings): bump for each release, e.g. 1.0.1, 1.1.0.
+    MARKETING_VERSION: "1.0.0"
+    # The build number: must go up with every upload to App Store Connect, even for the same
+    # version (1.0.0 build 1, 1.0.0 build 2, …). Reset is never needed.
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ScalaQuaranta:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: ScalaEngine
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: Scala Quaranta
+        # From the build settings above, so the version lives in one place.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        # Export compliance: the app uses no encryption beyond what iOS itself provides (it makes
+        # no network connections), so App Store Connect needn't ask on every upload.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_NAME: ScalaQuaranta
+        PRODUCT_BUNDLE_IDENTIFIER: com.scalaquaranta.app
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        # Apple Developer team (developer.apple.com/account → Membership details). Kept here, not
+        # only in Xcode's Signing tab, because `xcodegen generate` rewrites the project.
+        DEVELOPMENT_TEAM: 96B5C853KW
+  ScalaQuarantaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: ScalaQuaranta
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.scalaquaranta.app.uitests
+        TEST_TARGET_NAME: ScalaQuaranta
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  ScalaQuaranta:
+    build:
+      targets:
+        ScalaQuaranta: all
+        ScalaQuarantaUITests: [test]
+    test:
+      targets: [ScalaQuarantaUITests]
