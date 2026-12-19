@@ -1,9 +1,7 @@
 # Scala Quaranta — the rules as this app plays them
 
 Scala Quaranta ("Scala 40") is an Italian rummy game. This page sets out the rules the engine
-enforces. For the traditional game, its scoring over several deals and its many regional
-variants, see John McLeod's write-up on pagat.com:
-<https://www.pagat.com/rummy/scala40.html>.
+enforces.
 
 The in-app rules (`App/Sources/Views/RulesView.swift`, Home → How to play) are a shorter version
 of this page: change both together.
@@ -82,5 +80,5 @@ When the stock runs out, the discard pile is shuffled to make a new stock.
 ## Not played here
 
 Scoring across several deals (and elimination at 101 points), alternative card values, the
-old five-card limit on runs (with splitting), closing without a final discard, and the other
-regional variants described on pagat.com.
+old five-card limit on runs (with splitting), closing without a final discard, and other
+regional variants.

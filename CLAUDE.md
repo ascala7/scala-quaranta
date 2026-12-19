@@ -17,7 +17,7 @@ game, played as a human vs. 1–3 computer opponents. Game rules live in
 | Game scope | **Single deal** — whoever closes wins (no match-to-101 scoring yet) |
 | Players | 2–4; human + computers only (no multiplayer/networking) |
 | AI difficulty | Easy / Medium / Hard — **tiered techniques** (see [AI Design](#ai-design)) |
-| Rule variants | **Base rules** plus the house rule (no playable discards, default on); other variants (pagat.com) not played |
+| Rule variants | **Base rules** plus the house rule (no playable discards, default on); other variants not played |
 | Project generation | **XcodeGen** (`project.yml`); pure logic is a SwiftPM package |
 
 > Development happens on `main`. The history was squashed to a single commit
