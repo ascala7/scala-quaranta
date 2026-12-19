@@ -17,11 +17,12 @@ game, played as a human vs. 1–3 computer opponents. Game rules live in
 | Game scope | **Single deal** — whoever closes wins (no match-to-101 scoring yet) |
 | Players | 2–4; human + computers only (no multiplayer/networking) |
 | AI difficulty | Easy / Medium / Hard — **tiered techniques** (see [AI Design](#ai-design)) |
-| Rule variants | **Base rules only** (no optional variants from GAME_RULES.md) |
+| Rule variants | **Base rules** plus the house rule (no playable discards, default on); other variants (pagat.com) not played |
 | Project generation | **XcodeGen** (`project.yml`); pure logic is a SwiftPM package |
 
-> Note: the old Expo/React Native code in git history is abandoned — ignore it.
-> This is a fresh native rebuild on the `restart` branch.
+> Development happens on `main`. The history was squashed to a single commit
+> ("Scala Quaranta 1.0") before the repo went public; earlier work, including an abandoned
+> Expo/React Native version, isn't in it.
 
 ## Architecture
 
