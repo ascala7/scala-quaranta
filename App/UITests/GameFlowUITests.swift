@@ -331,12 +331,31 @@ final class GameFlowUITests: XCTestCase {
         let summaries = app.descendants(matching: .any)["turnSummaries"]
         XCTAssertTrue(summaries.waitForExistence(timeout: 10))
         XCTAssertTrue(summaries.label.contains("discarded the"), summaries.label)
-        app.terminate()
 
+        // The ✕ hides the summaries.
+        app.buttons["turnSummaries.dismiss"].tap()
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: summaries)
+        wait(for: [gone], timeout: 3)
+
+        app.terminate()
         app.launchArguments += ["-showTurnSummaries", "NO"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["yourTurn"].waitForExistence(timeout: 10))
         XCTAssertFalse(summaries.exists)
+    }
+
+    /// Seed 8, 4 players, extra-large table cards: more sets and runs than fit. "More" shows,
+    /// scrolls the table to the bottom when tapped, and goes away there.
+    func testMoreShowsWhenSetsAndRunsAreHidden() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-autostart", "YES", "-players", "4", "-seed", "8", "-difficulty", "easy",
+                               "-prefillTurns", "16", "-fastAI", "YES", "-tableCardSize", "extraLarge"]
+        app.launch()
+        let more = app.buttons["table.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        more.tap()
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: more)
+        wait(for: [gone], timeout: 3)
     }
 
     func testRulesOpenFromHome() {

@@ -63,16 +63,19 @@ struct CardView: View {
                                         lineWidth: selected ? max(2, width * 0.04) : 0.5))
             .overlay(alignment: .bottomLeading) {
                 // Stacked in the left strip, which stays visible when cards overlap in a meld.
+                // Written like the card's own corner index (red or black, condensed lettering on
+                // white), framed in yellow so it reads as the joker's label, not a real card.
                 if let represents {
                     VStack(spacing: 0) {
                         Text(represents.rank.symbol)
                         Text(represents.suit.symbol)
                     }
-                    .font(.system(size: max(9, width * 0.19), weight: .heavy, design: .rounded))
+                    .font(.system(size: max(9, width * 0.2), weight: .bold).width(.condensed))
+                    .foregroundStyle(represents.suit.cardColor)
                     .frame(width: max(14, width * 0.27))
                     .padding(.vertical, 2)
-                    .background(.yellow, in: RoundedRectangle(cornerRadius: 4))
-                    .foregroundStyle(.black)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 4))
+                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.yellow, lineWidth: max(1.5, width * 0.025)))
                     .padding([.leading, .bottom], width * 0.05)
                 }
             }
@@ -82,6 +85,16 @@ struct CardView: View {
             .accessibilityElement()
             .accessibilityLabel(shown?.accessibilityName ?? "Face-down card")
             .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+extension Suit {
+    /// The ink the card art uses: pure red for hearts and diamonds, black for clubs and spades.
+    var cardColor: Color {
+        switch self {
+        case .hearts, .diamonds: Color(red: 1, green: 0, blue: 0)
+        case .clubs, .spades: .black
+        }
     }
 }
 

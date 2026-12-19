@@ -9,6 +9,9 @@ struct TableView: View {
     var onHome: () -> Void
     @Namespace private var cardSpace
     @State private var confirmNewDeal = false
+    @State private var tableScroll = ScrollPosition(edge: .top)
+    /// Sets and runs hidden below the visible part of the table (scroll to see them).
+    @State private var moreBelow = false
     /// The white "what to do next" line under the table (status lines always show).
     @AppStorage(Settings.showTipsKey) private var showTips = true
     @AppStorage(Settings.showTurnSummariesKey) private var showTurnSummaries = true
@@ -175,7 +178,7 @@ struct TableView: View {
                     let mine = table.filter { owners.indices.contains($0.offset) && owners[$0.offset] == seat }
                     if !mine.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
-                            OwnerTag(name: seat == game.human ? "Your sets & runs" : "\(game.name(of: seat))'s sets & runs",
+                            OwnerTag(name: game.name(of: seat),
                                      color: seatColor(seat))
                             FlowLayout(spacing: 10) {
                                 ForEach(mine, id: \.offset) { i, meld in
@@ -202,6 +205,30 @@ struct TableView: View {
             .padding(.vertical, 4)
         }
         .scrollIndicators(.hidden)
+        .scrollPosition($tableScroll)
+        .onScrollGeometryChange(for: Bool.self) { g in
+            g.contentSize.height - (g.contentOffset.y + g.containerSize.height) > 12
+        } action: { _, hidden in
+            withAnimation(.easeOut(duration: 0.2)) { moreBelow = hidden }
+        }
+        .overlay(alignment: .bottomTrailing) {   // in the corner, clear of most cards
+            if moreBelow {
+                Button {
+                    withAnimation(.snappy) { tableScroll.scrollTo(edge: .bottom) }
+                } label: {
+                    Label("More", systemImage: "chevron.down")
+                        .font(.caption.weight(.bold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(.black.opacity(0.55), in: Capsule())
+                        .foregroundStyle(.white)
+                }
+                .padding(.bottom, 4)
+                .transition(.opacity)
+                .accessibilityLabel("More sets and runs below")
+                .accessibilityIdentifier("table.more")
+            }
+        }
         .frame(maxHeight: .infinity)
     }
 
@@ -242,26 +269,43 @@ struct TableView: View {
                 .accessibilityIdentifier("reasoning.ticker")
             }
             if showTurnSummaries && !game.turnSummaries.isEmpty && !game.state.isFinished {
-                VStack(alignment: .leading, spacing: 3) {
-                    ForEach(game.turnSummaries.suffix(3)) { s in
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Circle().fill(seatColor(s.seat)).frame(width: 7, height: 7)
-                            Text(s.text)
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.9))
-                                .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(game.turnSummaries.suffix(3)) { s in
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Circle().fill(seatColor(s.seat)).frame(width: 7, height: 7)
+                                Text(s.text)
+                                    .font(.caption)
+                                    .foregroundStyle(.white.opacity(0.9))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .transition(.opacity)
                         }
-                        .transition(.opacity)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("turnSummaries")
+                    // Hides these lines; the next computer turn starts a new summary.
+                    Button {
+                        withAnimation(.easeOut) { game.dismissTurnSummaries() }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .padding(.top, -3)
+                    .padding(.trailing, -4)
+                    .accessibilityLabel("Dismiss turn summaries")
+                    .accessibilityIdentifier("turnSummaries.dismiss")
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 10))
                 .padding(.horizontal, seats.left == nil ? 0 : 22)   // clear of the side seats' cards
                 .animation(.easeOut, value: game.turnSummaries)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("turnSummaries")
+                .transition(.opacity)
             }
             // Easy to miss after a run of computer turns: a badge that stays until you draw.
             let yourDraw = game.isHumanTurn && game.state.phase == .draw && game.thinkingSeat == nil

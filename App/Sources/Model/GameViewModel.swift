@@ -82,6 +82,9 @@ final class GameViewModel {
     /// One line per computer turn since the player last discarded, shown under the table
     /// (if turn summaries are on), e.g. "Matteo drew, laid down a run and discarded the K♥".
     private(set) var turnSummaries: [TurnSummary] = []
+
+    /// Clears the summary box until the next computer turn (the setting stays on).
+    func dismissTurnSummaries() { turnSummaries = [] }
     /// Banner for notable computer moves (taking the discard).
     private(set) var announcement: Announcement?
     /// Computer players' names, by seat.
