@@ -17,7 +17,7 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
 ### Internal
 - Added `CHANGELOG.md` and a pull request template that asks for a changelog entry.
 
-## [1.0.0] — not yet released
+## [1.0.0] — 2026-12-24
 
 First release: Scala Quaranta against one to three computer opponents (Easy, Medium, Hard), with
 the 40-point opening, jokers, the optional house rule, undo, tips, turn summaries, saved games,
