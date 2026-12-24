@@ -41,6 +41,8 @@ the screenshots in [`assets/appstore/screenshots/`](assets/appstore/screenshots/
    App Store Connect, `docs/privacy.html`, and the description in `listing.md`. Encryption
    beyond Apple's own HTTPS also needs `ITSAppUsesNonExemptEncryption` revisited.
 5. **Screenshots** — only if the look changed: `App/scripts/make-screenshots.sh`, then upload.
+   The product page header (`assets/appstore/header.png`, 3840 × 1646) comes from
+   `App/scripts/make-header.sh` — re-run it if the logo or card art changes.
 6. **Archive and upload**: in Xcode, select *Any iOS Device*, Product → Archive, then
    Distribute App → App Store Connect. (Release builds have no developer options.)
 7. **TestFlight** first: install the build on a real iPhone (and on an older or small one if

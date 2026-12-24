@@ -84,7 +84,8 @@ Card art: `App/scripts/make-card-assets.sh` regenerates the card images in `Asse
 changing the logo. The launch screen is the `LaunchBackground` colour (felt green), so there's no
 white flash before the splash. App Store screenshots: `App/scripts/make-screenshots.sh` runs the
 `AppStoreScreenshots` UI test (seeded scenes, skipped in normal runs) on the iPhone 17 Pro Max
-(6.9", 1320 × 2868) and writes `assets/appstore/screenshots/1-splash.png … 8-rules.png`.
+(6.9", 1320 × 2868) and writes `assets/appstore/screenshots/1-splash.png … 8-rules.png`. The product page header
+(`assets/appstore/header.png`, 21:9) is rendered by `App/scripts/make-header.sh` from the logo and card art.
 
 UI automation flows live in an **XCUITest** target (`App/UITests`: splash→setup→table, a full
 human turn round-trip with the AI reasoning log, a seeded 40-point opening + undo, drag-to-reorder,
