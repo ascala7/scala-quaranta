@@ -24,6 +24,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        Settings.migrateCardSizes()
         let (config, autostart) = GameConfig.fromLaunchArguments()
         if UserDefaults.standard.bool(forKey: "resetState") {   // UI tests start clean
             GameStore.clear()

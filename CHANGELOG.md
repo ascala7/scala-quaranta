@@ -9,6 +9,11 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
 
 ## [Unreleased]
 
+### Added
+- Bigger cards: a new Extra large card size, larger than before, for the table and for your
+  hand. The sizes now run Extra small, Small, Medium, Large, Extra large; your cards stay the
+  size you had chosen (the old sizes moved down a step and kept their size).
+
 ### Changed
 - House rule: you can now discard your last card to win even if it fits a set or run on the
   table. Before, a card that fit the table could never be discarded, so you could get stuck

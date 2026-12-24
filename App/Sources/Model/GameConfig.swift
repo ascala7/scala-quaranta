@@ -60,20 +60,25 @@ extension GameConfig {
 
 /// App-wide preferences (UserDefaults keys for `@AppStorage`).
 /// Card size steps for the table and the hand (scales the default layout).
+/// Card size settings. Version 1.1 shifted the names down a step (1.0's Small is now Extra small,
+/// its Medium is Small, and so on) and added a bigger Extra large; `Settings.migrateCardSizes()`
+/// keeps a player's cards the size they were.
 enum CardSize: String, CaseIterable, Identifiable {
-    case small, medium, large, extraLarge
+    case extraSmall, small, medium, large, extraLarge
 
     var id: Self { self }
     var scale: CGFloat {
         switch self {
-        case .small: 0.85
-        case .medium: 1
-        case .large: 1.2
-        case .extraLarge: 1.4
+        case .extraSmall: 0.85
+        case .small: 1
+        case .medium: 1.2
+        case .large: 1.4
+        case .extraLarge: 1.7
         }
     }
     var title: String {
         switch self {
+        case .extraSmall: "Extra small"
         case .small: "Small"
         case .medium: "Medium"
         case .large: "Large"
@@ -82,6 +87,7 @@ enum CardSize: String, CaseIterable, Identifiable {
     }
     var short: String {
         switch self {
+        case .extraSmall: "XS"
         case .small: "S"
         case .medium: "M"
         case .large: "L"
@@ -109,9 +115,24 @@ enum Settings {
     static let showTurnSummariesKey = "showTurnSummaries"
     static let tableCardSizeKey = "tableCardSize"
     static let handCardSizeKey = "handCardSize"
-    /// Table cards default a step up from the original layout (they were hard to read).
-    static let defaultTableCardSize = CardSize.large
-    static let defaultHandCardSize = CardSize.medium
+    /// Same physical sizes as 1.0's defaults (its Large table and Medium hand cards).
+    static let defaultTableCardSize = CardSize.medium
+    static let defaultHandCardSize = CardSize.small
+
+    /// 1.1 renamed the sizes a step down (see `CardSize`). A size saved by 1.0 under its old name
+    /// is rewritten once to the name that now has that scale, so nobody's cards change size. Reads
+    /// the app's saved settings only, never launch arguments (UI tests pass the new names).
+    static func migrateCardSizes() {
+        let d = UserDefaults.standard
+        let migratedKey = "cardSizesV2"
+        guard !d.bool(forKey: migratedKey) else { return }
+        let saved = Bundle.main.bundleIdentifier.flatMap { d.persistentDomain(forName: $0) } ?? [:]
+        let renamed = ["small": CardSize.extraSmall, "medium": .small, "large": .medium, "extraLarge": .large]
+        for key in [tableCardSizeKey, handCardSizeKey] {
+            if let old = saved[key] as? String, let new = renamed[old] { d.set(new.rawValue, forKey: key) }
+        }
+        d.set(true, forKey: migratedKey)
+    }
     /// House rule: no discarding a card that plays on the table, even after opening, except the last
     /// card in hand, whose discard closes (default on).
     /// Read when a game is dealt; each game keeps its rule in its saved state. Also a launch
