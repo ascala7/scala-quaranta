@@ -78,11 +78,12 @@ enum Planner {
         hand.remove(at: i)
         var plan = TurnPlan(discard: discard, remaining: hand, table: input.table, opened: input.hasOpened)
         /// House rule: every melding step must leave `discard` legal (the engine checks after
-        /// each action), so skip steps that would make it play on the table.
-        func keepsDiscard(_ table: [Meld]) -> Bool {
+        /// each action), so skip steps that would make it play on the table — unless the step
+        /// leaves `discard` as the only card (`left` == 0 others), when discarding it closes.
+        func keepsDiscard(_ table: [Meld], left: Int) -> Bool {
             !input.rules.noPlayableDiscards
                 || TurnRules.canDiscardAfterMelding(discard, table: table, takenFromDiscard: input.takenFromDiscard,
-                                                    rules: input.rules)
+                                                    rules: input.rules, closing: left == 0)
         }
 
         func lay() -> Bool {
@@ -103,12 +104,13 @@ enum Planner {
             } else if hold {
                 return false
             }
-            guard keepsDiscard(plan.table + melds) else { return false }
+            let used = Set(melds.flatMap(\.cards))
+            guard keepsDiscard(plan.table + melds, left: plan.remaining.filter { !used.contains($0) }.count)
+            else { return false }
             plan.opened = true
             plan.actions.append(.meld(melds))
             plan.table += melds
             plan.laid += melds
-            let used = Set(melds.flatMap(\.cards))
             plan.remaining.removeAll { used.contains($0) }
             return true
         }
@@ -127,7 +129,7 @@ enum Planner {
             for card in free where !card.isJoker || onlyJokers {
                 for m in plan.table.indices {
                     if let result = plan.table[m].additions(of: card).first(where: { r in
-                        var t = plan.table; t[m] = r; return keepsDiscard(t)
+                        var t = plan.table; t[m] = r; return keepsDiscard(t, left: plan.remaining.count - 1)
                     }) {
                         plan.actions.append(.extend(meldIndex: m, card: card, result: result))
                         plan.table[m] = result
@@ -141,7 +143,7 @@ enum Planner {
             for card in free where !card.isJoker {
                 for m in plan.table.indices {
                     if let (meld, joker) = plan.table[m].replacingJoker(with: card),
-                       keepsDiscard({ var t = plan.table; t[m] = meld; return t }()) {
+                       keepsDiscard({ var t = plan.table; t[m] = meld; return t }(), left: plan.remaining.count) {
                         plan.actions.append(.swapJoker(meldIndex: m, card: card))
                         plan.table[m] = meld
                         plan.remaining.removeAll { $0 == card }

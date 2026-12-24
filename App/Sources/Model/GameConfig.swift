@@ -112,7 +112,8 @@ enum Settings {
     /// Table cards default a step up from the original layout (they were hard to read).
     static let defaultTableCardSize = CardSize.large
     static let defaultHandCardSize = CardSize.medium
-    /// House rule: no discarding a card that plays on the table, even after opening (default on).
+    /// House rule: no discarding a card that plays on the table, even after opening, except the last
+    /// card in hand, whose discard closes (default on).
     /// Read when a game is dealt; each game keeps its rule in its saved state. Also a launch
     /// argument: `-noPlayableDiscards NO` plays the base rules.
     static let noPlayableDiscardsKey = "noPlayableDiscards"

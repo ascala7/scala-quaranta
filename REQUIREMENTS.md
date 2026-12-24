@@ -39,8 +39,8 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
   to Medium. The stock and discard pile follow the table size. Other text follows the iPhone's Text Size setting
 - Settings on Home: show tips; and the house rule "no discarding playable cards" (on by
   default; see [GAME_RULES.md](GAME_RULES.md#discarding)). With it on, no one may discard a card
-  that fits a set or run on the table even after opening, and you can't lay down cards so that only
-  such cards are left. The rule applies to new games; a game in progress keeps the rule it
+  that fits a set or run on the table even after opening — except their last card, which may be
+  discarded to win — and you can't lay down cards so that two or more such cards are left. The rule applies to new games; a game in progress keeps the rule it
   started with
 
 ## The table

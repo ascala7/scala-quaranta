@@ -96,11 +96,12 @@ almost everything melds, it tries the whole hand, so closing lines are never mis
   - Three-of-a-kind plus a pair can *never* close in one draw. Drawing the card that completes
     the pair melds everything and leaves nothing to discard.
   - Four-of-a-kind plus a pair can: lay three of the four and discard the fourth.
-  - Base rules only. Under the house rule (no discarding playable cards, the app's default) the
-    held-back fourth card plays on the three just laid, so it can't be the discard. The same
-    goes for the fifth card of a five-card run. No meld is a spare there, so the bonus is off,
-    and the engine refuses any laying-down that leaves no legal discard. The planner skips such
-    steps rather than walking into them.
+  - Measured under the earlier house rule, which banned a playable closing discard: the held-back
+    fourth card played on the three just laid, so no meld was a spare and the bonus was set to 0
+    there (`quadBonusHouseRule`). Since 2026-12-24 the house rule lets the **last** card go even
+    if it plays, so the spare works under both rules again; the house-rule bonus is still 0
+    (it measured neutral) and is worth re-measuring. The engine still refuses any laying-down
+    that leaves two or more cards that all play, and the planner skips such steps.
 - **Duplicates** (from the user's play tips): two identical loose cards compete for the same
   partners, so the spare copy gets no outs credit and is discarded early. The exception is when
   the two copies point different ways (e.g. 7♥ 7♥ with 8♥ *and* 7♠) and could end up in separate

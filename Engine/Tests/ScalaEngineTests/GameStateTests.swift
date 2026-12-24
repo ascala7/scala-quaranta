@@ -211,18 +211,30 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         #expect(position(hand: "8S JK 2C KD", opened: true, table: table).legalDiscards.count == 4)
     }
 
-    /// The trap behind the rule: holding a run of five, lay four and keep the fifth to discard —
-    /// it plays on the run just laid, so that play is refused.
+    /// The trap behind the rule: holding a run of six, lay four and keep two that both play on
+    /// it — neither could be discarded, so that play is refused.
     @Test func houseRuleRefusesMeldingThatLeavesNoDiscard() throws {
-        let g = position(hand: "5H 6H 7H 8H 9H", opened: true, rules: .house)
-        #expect(throws: RuleViolation.mustKeepDiscardableCard) { try g.applying(.meld([meld("5H 6H 7H 8H")])) }
+        let g = position(hand: "5H 6H 7H 8H 9H 10H", opened: true, rules: .house)
         #expect(throws: RuleViolation.mustKeepDiscardableCard) { try g.applying(.meld([meld("6H 7H 8H 9H")])) }
         // A card that fits nothing can still be kept to close with.
         let h = position(hand: "5H 6H 7H 8H 2C", opened: true, rules: .house)
         let laid = try h.applying(.meld([meld("5H 6H 7H 8H")]))
         let closed = try laid.applying(.discard(c("2C")))
         #expect(closed.winner == 0)
-        // Base rules allow the 5th card as the closing discard.
+    }
+
+    /// House rule exception (the user's rule, 2026-12-24): the last card in hand may be discarded
+    /// to close even if it plays on the table — lay four of a run of five, close with the fifth.
+    @Test func houseRuleLetsTheLastCardCloseEvenIfItPlays() throws {
+        let g = position(hand: "5H 6H 7H 8H 9H", opened: true, rules: .house)
+        let laid = try g.applying(.meld([meld("5H 6H 7H 8H")]))
+        #expect(laid.legalDiscards == [c("9H")])
+        #expect(try laid.applying(.discard(c("9H"))).winner == 0)
+        // Same with a card added to a meld already on the table.
+        let t = position(hand: "8S 9S", opened: true, table: [meld("5S 6S 7S")], rules: .house)
+        let added = try t.applying(.extend(meldIndex: 0, card: c("8S"), result: meld("5S 6S 7S 8S")))
+        #expect(try added.applying(.discard(c("9S"))).winner == 0)
+        // Base rules: allowed as before.
         let base = try position(hand: "5H 6H 7H 8H 9H", opened: true).applying(.meld([meld("5H 6H 7H 8H")]))
         #expect(try base.applying(.discard(c("9H"))).winner == 0)
     }
@@ -240,7 +252,16 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         // Every card plays and nothing was laid this turn: any card may go.
         let g = position(hand: "8S 4S", opened: true, table: [meld("5S 6S 7S")], rules: .house)
         #expect(Set(g.legalDiscards) == Set(Card.parse("8S 4S")))
-        #expect(g.tableActions.isEmpty, "adding either card would leave only a playable one")
+        // Adding either one leaves the other as the last card, which may close though it plays.
+        #expect(!g.tableActions.isEmpty)
+        let added = try g.applying(.extend(meldIndex: 0, card: c("8S"), result: meld("5S 6S 7S 8S")))
+        #expect(try added.applying(.discard(c("4S"))).winner == 0)
+        // Adding one of three cards that all play leaves two that both still play: refused.
+        let three = position(hand: "8S 4S 9S", opened: true, table: [meld("5S 6S 7S"), meld("9H 9D 9C")],
+                             rules: .house)
+        #expect(throws: RuleViolation.mustKeepDiscardableCard) {
+            try three.applying(.extend(meldIndex: 0, card: c("8S"), result: meld("5S 6S 7S 8S")))
+        }
     }
 
     @Test func savedGamesFromBeforeRuleOptionsLoadAsBaseRules() throws {

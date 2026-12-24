@@ -193,7 +193,7 @@ struct HomeView: View {
                 .font(.subheadline)
                 .accessibilityIdentifier("settings.noPlayableDiscards")
             Text(noPlayableDiscards
-                 ? "House rule: you can never discard a card that fits a set or run on the table, even after opening — so hold back a card that fits nowhere to close with."
+                 ? "House rule: you can't discard a card that fits a set or run on the table, even after opening — except your last card, to win."
                  : "Base rules: only players who haven't opened are barred from discarding a card that fits a set or run on the table.")
                 .font(.footnote).foregroundStyle(.secondary)
             Text("Applies to new games.")
