@@ -63,7 +63,9 @@ struct TableView: View {
                     Toast(text: message) { game.dismissMessage() }
                 }
                 if let choice = game.pendingChoice {
-                    MeldChoicePicker(choice: choice, cardWidth: (w * 0.15).rounded()) { meld in
+                    MeldChoicePicker(choice: choice,
+                                     cardWidth: MeldChoicePicker.cardWidth(for: choice, in: geo.size,
+                                                                           scale: tableCardSize.scale)) { meld in
                         withAnimation(.snappy) {
                             if let meld { game.resolve(choice, with: meld) } else { game.pendingChoice = nil }
                         }
@@ -680,6 +682,18 @@ private struct MeldChoicePicker: View {
     let cardWidth: CGFloat
     var onPick: (Meld?) -> Void
 
+    /// Big enough to read the joker's label: a step above the table cards (they follow the table
+    /// size setting), but never wider than the panel or so tall that the options leave the screen.
+    static func cardWidth(for choice: MeldChoice, in size: CGSize, scale: CGFloat) -> CGFloat {
+        let wanted = size.width * 0.2 * scale
+        let longest = CGFloat(choice.options.map(\.cards.count).max() ?? 3)
+        let inner = size.width - 2 * 24 - 2 * 18 - 2 * 10        // screen, panel and option padding
+        let fitsWidth = inner / (1 + 0.36 * (longest - 1))        // MeldView overlaps cards by 64%
+        let perOption = size.height * 0.62 / CGFloat(max(choice.options.count, 1)) - 44   // label, padding
+        let fitsHeight = perOption / cardAspect
+        return max(40, min(wanted, fitsWidth, fitsHeight)).rounded()
+    }
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.5).ignoresSafeArea()
@@ -711,7 +725,7 @@ private struct MeldChoicePicker: View {
                     .accessibilityIdentifier("choice.cancel")
             }
             .padding(18)
-            .frame(maxWidth: 340)
+            .frame(maxWidth: 500)
             .background(Color(red: 0.05, green: 0.22, blue: 0.11).opacity(0.97), in: RoundedRectangle(cornerRadius: 20))
             .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.15)))
             .shadow(radius: 16)

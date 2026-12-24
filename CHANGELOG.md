@@ -13,6 +13,8 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
 - Bigger cards: a new Extra large card size, larger than before, for the table and for your
   hand. The sizes now run Extra small, Small, Medium, Large, Extra large; your cards stay the
   size you had chosen (the old sizes moved down a step and kept their size).
+- Bigger cards when choosing what a joker stands for: they follow the table card size and use
+  the space on screen.
 
 ### Changed
 - House rule: you can now discard your last card to win even if it fits a set or run on the
