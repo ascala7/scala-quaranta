@@ -55,7 +55,7 @@ struct RulesView: View {
             "Before opening, you can't discard a joker or a card that fits a set or run on the table.",
         ]
         if noPlayableDiscards {
-            rules.append("House rule (on in Settings): even after opening, you can never discard a card that fits a set or run on the table, including your last card. So you can't lay down in a way that leaves only such cards in your hand: keep a card that fits nowhere to close with.")
+            rules.append("House rule (on in Settings): even after opening, you can't discard a card that fits a set or run on the table — except your last card, whose discard wins the game. So you can't lay down in a way that leaves two or more cards that all fit the table.")
         } else {
             rules.append("Once you've opened, you may discard any card. (The house rule in Settings bans discarding a card that fits the table even after opening.)")
         }

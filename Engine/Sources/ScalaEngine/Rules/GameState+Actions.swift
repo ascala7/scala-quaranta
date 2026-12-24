@@ -2,9 +2,10 @@
 /// `GameState` (enforcement) and `PlayerView` (AI planning).
 public enum TurnRules {
     /// Cards that may legally be discarded. Before opening, jokers and cards that would extend a
-    /// table meld are banned (with `noPlayableDiscards`, playable cards always are); the card
-    /// just taken from the discard pile is always banned. If those bans would leave no legal
-    /// discard, any card may be discarded — unless the player melded this turn (`melded`) under
+    /// table meld are banned (with `noPlayableDiscards`, playable cards are banned after opening
+    /// too — except the last card in hand, whose discard closes and wins); the card just taken
+    /// from the discard pile is always banned. If those bans would leave no legal discard, any
+    /// card may be discarded — unless the player melded this turn (`melded`) under
     /// `noPlayableDiscards`, which the melding rules prevent.
     public static func legalDiscards(hand: [Card], hasOpened: Bool, table: [Meld],
                                      takenFromDiscard: Card?, rules: RuleOptions,
@@ -19,15 +20,18 @@ public enum TurnRules {
                                       takenFromDiscard: Card?, rules: RuleOptions) -> [Card] {
         hand.filter {
             discardViolation($0, hasOpened: hasOpened, table: table, takenFromDiscard: takenFromDiscard,
-                             rules: rules) == nil
+                             rules: rules, closing: hand.count == 1) == nil
         }
     }
 
+    /// `closing`: `card` is the last card in hand, so discarding it wins. The house rule lets a
+    /// playable card go then (the user's rule, 2026-12-24); the other bans still apply.
     static func discardViolation(_ card: Card, hasOpened: Bool, table: [Meld],
-                                 takenFromDiscard: Card?, rules: RuleOptions) -> RuleViolation? {
+                                 takenFromDiscard: Card?, rules: RuleOptions,
+                                 closing: Bool = false) -> RuleViolation? {
         if card == takenFromDiscard { return .cannotDiscardCardTakenFromDiscard }
         if hasOpened {
-            guard rules.noPlayableDiscards, table.contains(where: { $0.accepts(card) }) else { return nil }
+            guard rules.noPlayableDiscards, !closing, table.contains(where: { $0.accepts(card) }) else { return nil }
             return .cannotDiscardPlayable(card)
         }
         if card.isJoker { return .cannotDiscardJokerBeforeOpening }
@@ -35,12 +39,13 @@ public enum TurnRules {
         return nil
     }
 
-    /// Whether `card` may end a turn in which the player melded and now holds `hand` (without
-    /// `card`) on `table`: always under the base rules' fallback, strictly under the house rule.
+    /// Whether `card` may end a turn in which the player melded: always under the base rules'
+    /// fallback, strictly under the house rule — where a playable card may still go if it's the
+    /// last one in hand (`closing`).
     static func canDiscardAfterMelding(_ card: Card, table: [Meld], takenFromDiscard: Card?,
-                                       rules: RuleOptions) -> Bool {
+                                       rules: RuleOptions, closing: Bool = false) -> Bool {
         discardViolation(card, hasOpened: true, table: table, takenFromDiscard: takenFromDiscard,
-                         rules: rules) == nil
+                         rules: rules, closing: closing) == nil
     }
 
     /// An opening that uses `card` and still leaves a card to discard, if `hand` (which includes
@@ -51,7 +56,8 @@ public enum TurnRules {
                                rules: RuleOptions = .base) -> [Meld]? {
         func discardable(_ melds: [Meld], leaving rest: [Card]) -> Bool {
             !rules.noPlayableDiscards || rest.contains {
-                $0 != card && canDiscardAfterMelding($0, table: table + melds, takenFromDiscard: card, rules: rules)
+                $0 != card && canDiscardAfterMelding($0, table: table + melds, takenFromDiscard: card, rules: rules,
+                                                     closing: rest.count == 1)
             }
         }
         if let p = MeldSolver.bestOpening(hand, including: card), discardable(p.melds, leaving: p.deadwood),
@@ -242,7 +248,8 @@ extension GameState {
         if let taken = mustOpenWith { throw .mustOpenWithDiscardCard(taken) }
         guard legalDiscards.contains(card) else {
             throw TurnRules.discardViolation(card, hasOpened: currentPlayer.hasOpened, table: table,
-                                             takenFromDiscard: takenFromDiscard, rules: rules) ?? .wrongPhase
+                                             takenFromDiscard: takenFromDiscard, rules: rules,
+                                             closing: hand.count == 1) ?? .wrongPhase
         }
         try removeFromHand([card], keeping: 0)
         discardPile.append(card)
@@ -262,12 +269,15 @@ extension GameState {
     }
 
     /// Under `noPlayableDiscards`, a melding action must leave a card that may be discarded;
-    /// otherwise it is undone (`self = before`) and rejected.
+    /// otherwise it is undone (`self = before`) and rejected. A single card left always may
+    /// (discarding it closes), playable or not, unless it was just taken from the discard pile.
     private mutating func keepDiscard(or before: GameState) throws(RuleViolation) {
         meldedThisTurn = true
         guard rules.noPlayableDiscards else { return }
+        let closing = currentPlayer.hand.count == 1
         let ok = currentPlayer.hand.contains {
-            TurnRules.canDiscardAfterMelding($0, table: table, takenFromDiscard: takenFromDiscard, rules: rules)
+            TurnRules.canDiscardAfterMelding($0, table: table, takenFromDiscard: takenFromDiscard, rules: rules,
+                                             closing: closing)
         }
         if !ok {
             self = before

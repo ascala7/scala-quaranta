@@ -147,8 +147,9 @@ form the stock, top card flipped to start the discard pile.
   Taking the discard before opening is never refused up front (`drawDiscard`); the player must
   then open with it (`mustOpenWith`) or has no legal move, and the app's Undo returns the card.
   `canDrawDiscard` means "taking it can lead to a legal turn": the AIs take it only then.
-- **House rule (default, `RuleOptions.noPlayableDiscards`):** playable cards can never be discarded,
-  closing included; a melding action that leaves no legal discard is refused
+- **House rule (default, `RuleOptions.noPlayableDiscards`):** playable cards can't be discarded,
+  even after opening — **except the last card in hand**, whose discard closes (user's rule,
+  2026-12-24; `TurnRules.discardViolation(…closing:)`); a melding action that leaves no legal discard is refused
   (`.mustKeepDiscardableCard`), and the any-card fallback applies only if nothing was melded this
   turn (`GameState.meldedThisTurn`). Stored per game (`GameState.rules`; saves from before it
   load as `.base`); `deal(…rules:)` and the position init default to `.house`. App setting:
@@ -204,9 +205,9 @@ brute force. All higher reasoning calls the solver on hypothetical hands.
 - **Set of four:** the evaluator credits holding a meld of 4+ (`quadBonus` 0.3) — a built-in
   spare for the closing discard (triple + pair can't close in one draw; quad + pair can). Win-rate
   neutral, slightly fewer "everything melds, nothing to discard" turns when holding melds.
-  Base rules only: under the house rule the held-back card would play on the meld just laid, so
-  no meld is a spare (`quadBonusHouseRule` 0; measured 49.9–50.2% on vs off, changes 3 in 3,573
-  decisions).
+  Under the house rule it was set to 0 (`quadBonusHouseRule`; measured 49.9–50.2% on vs off)
+  when the rule still banned a playable closing discard; since the last-card exception the spare
+  works there too, so re-measure before relying on either value.
 - **Human heuristics (user's play tips):** a spare loose duplicate gets no outs credit plus a small
   tie-break (`duplicateCredit` 0), unless the copies have partners in different directions
   (`fitsTwoMelds`) — 51–52% vs without. Discard danger from the next player's pickups counts
@@ -238,6 +239,9 @@ AppKit (same renderer as iOS), not a browser. Cards are 2.5 × 3.5 (`cardAspect`
 
 ## Conventions
 
+- **Every pull request adds a line to [`CHANGELOG.md`](CHANGELOG.md) under Unreleased**
+  (Added / Changed / Fixed / Internal), written player-facing so it can go straight into the App
+  Store's "What's New". Work happens on a branch per change, merged to `main` by pull request.
 - The in-app rules (`Views/RulesView.swift`, Home → How to play) summarise
   [`GAME_RULES.md`](GAME_RULES.md) as played here: change both together.
 - Confirmations use `.alert` with an explicit Cancel, not `.confirmationDialog`: on iOS 27 a

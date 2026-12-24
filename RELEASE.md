@@ -47,8 +47,11 @@ the screenshots in [`assets/appstore/screenshots/`](assets/appstore/screenshots/
    Distribute App → App Store Connect. (Release builds have no developer options.)
 7. **TestFlight** first: install the build on a real iPhone (and on an older or small one if
    you can), play a full game at each difficulty, leave mid-game and resume.
-8. **Submit for review** with "What's New" text (from 1.0.1 on).
-9. **Tag** the released commit: `git tag v1.0.0 && git push --tags`.
+8. **Changelog:** in `CHANGELOG.md`, rename **Unreleased** to the new version and date, e.g.
+   `## [1.0.1] — 2027-01-15`, and start a fresh empty **Unreleased** above it.
+9. **Submit for review** with "What's New" text (from 1.0.1 on): the version's Added, Changed
+   and Fixed lines from `CHANGELOG.md` (leave out Internal).
+10. **Tag** the released commit: `git tag v1.0.0 && git push --tags`.
 
 ## Keeping saved data across updates
 

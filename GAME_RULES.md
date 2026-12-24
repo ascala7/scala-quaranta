@@ -62,8 +62,9 @@ Values matter for the 40-point opening.
 - **Base rule:** before opening, you may not discard a joker or a card that would play on a set
   or run on the table.
 - **House rule** (the default; Home → Settings → *No discarding playable cards*): nobody may
-  ever discard a card that plays on the table — before or after opening, closing included. So
-  you may not lay down or add cards in a way that leaves only playable cards in hand.
+  discard a card that plays on the table — before or after opening — **except as their last
+  card**: discarding your only card closes and wins, even if it plays. So you may lay down or add
+  cards to leave a single playable card, but not two or more that all play.
 - **When no card is allowed:** if every card in hand is banned, any card may be discarded
   (under the house rule, only if you haven't laid down or added anything that turn).
 
