@@ -5,6 +5,9 @@ options:
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
+  # English is the source language; Sources/Localizable.xcstrings adds Italian. iOS picks the
+  # iPhone's language (or the per-app language in Settings → Scala Quaranta), English otherwise.
+  developmentLanguage: en
 packages:
   ScalaEngine:
     path: ../Engine
@@ -16,6 +19,9 @@ settings:
     # The build number: must go up with every upload to App Store Connect, even for the same
     # version (1.0.0 build 1, 1.0.0 build 2, …). Reset is never needed.
     CURRENT_PROJECT_VERSION: "1"
+    # The compiler lists every localizable string (scripts/sync-strings.sh merges them into the catalog).
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 targets:
   ScalaQuaranta:
     type: application

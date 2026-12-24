@@ -49,7 +49,7 @@ struct MeldChoice: Identifiable {
     static func label(_ meld: Meld) -> String {
         zip(meld.cards, meld.represents).map { card, face in
             card.isJoker ? "🃏=\(face)" : card.description
-        }.joined(separator: " ") + "  ·  \(meld.points) pts"
+        }.joined(separator: " ") + "  ·  " + String(localized: "\(meld.points) pts")
     }
 }
 
@@ -207,7 +207,7 @@ final class GameViewModel {
 
     var canUndo: Bool { isHumanTurn && state.phase == .play && !undoStack.isEmpty }
 
-    func name(of seat: Int) -> String { seat == human ? "You" : names[seat] ?? "Player \(seat)" }
+    func name(of seat: Int) -> String { seat == human ? String(localized: "You") : names[seat] ?? String(localized: "Player \(seat)") }
 
     /// Cards the winner played on their closing turn: melds laid, cards added or swapped in,
     /// and the final discard. Empty until the deal is over.
@@ -246,36 +246,38 @@ final class GameViewModel {
     var prompt: Prompt {
         switch state.phase {
         case .finished(let w):
-            return Prompt(text: w == human ? "You closed — you win!"
-                          : w.map { "\(name(of: $0)) closed and wins." } ?? "No cards left — draw.")
+            return Prompt(text: w == human ? String(localized: "You closed — you win!")
+                          : w.map { String(localized: "\(name(of: $0)) closed and wins.") }
+                          ?? String(localized: "No cards left — draw."))
         case _ where !isHumanTurn:
-            return Prompt(text: "\(name(of: state.current)) is playing…")
+            return Prompt(text: String(localized: "\(name(of: state.current)) is playing…"))
         case .draw:
-            if me.hasOpened { return .tip("Draw from the stock or take the discard.") }
+            if me.hasOpened { return .tip(String(localized: "Draw from the stock or take the discard.")) }
             if let top = state.topDiscard {
-                return .tip("Draw from the stock, or take the \(top) if you can open with it.")
+                return .tip(String(localized: "Draw from the stock, or take the \(top.description) if you can open with it."))
             }
-            return .tip("Draw from the stock.")
+            return .tip(String(localized: "Draw from the stock."))
         case .play:
             if let must = state.mustOpenWith, staged.isEmpty {
-                return Prompt(text: "You took the \(must): open with it this turn (or Undo).")
+                return Prompt(text: String(localized: "You took the \(must.description): open with it this turn (or Undo)."))
             }
             if !staged.isEmpty {
-                return me.hasOpened ? .tip("Lay down your sets & runs, or keep building.")
-                    : Prompt(text: "Opening: \(stagedPoints)/\(Rules.openingMinimum) points staged.")
+                return me.hasOpened ? .tip(String(localized: "Lay down your sets & runs, or keep building."))
+                    : Prompt(text: String(localized: "Opening: \(stagedPoints)/\(Rules.openingMinimum) points staged."))
             }
-            if selected.count >= 3 { return .tip("Tap \(groupButtonTitle) to group the selected cards.") }
+            if selected.count >= 3 { return .tip(String(localized: "Tap \(groupButtonTitle) to group the selected cards.")) }
             if selected.count == 1 {
-                return .tip(me.hasOpened ? "Discard it, or tap a set or run on the table to add it." : "Tap the discard pile to discard it.")
+                return .tip(me.hasOpened ? String(localized: "Discard it, or tap a set or run on the table to add it.")
+                            : String(localized: "Tap the discard pile to discard it."))
             }
-            return .tip("Select cards for a set or run, or one card to discard.")
+            return .tip(String(localized: "Select cards for a set or run, or one card to discard."))
         }
     }
 
     /// The group button names what the selection would make: all one rank (jokers aside) is a set.
     var groupButtonTitle: String {
         let ranks = Set(selected.compactMap { $0.face?.rank })
-        return ranks.count == 1 ? "Make set" : "Make run"
+        return ranks.count == 1 ? String(localized: "Make set") : String(localized: "Make run")
     }
 
     // MARK: - Human actions
@@ -310,12 +312,12 @@ final class GameViewModel {
         for m in Meld.interpretations(of: Array(selected)) where !options.contains(m) { options.append(m) }
         switch options.count {
         case 0:
-            flash("Those cards don't form a set or sequence.")
+            flash(String(localized: "Those cards don't form a set or run."))
         case 1:
             staged.append(options[0])
             selected = []
         default:
-            pendingChoice = MeldChoice(title: "What does the joker stand for?", purpose: .stage,
+            pendingChoice = MeldChoice(title: String(localized: "What does the joker stand for?"), purpose: .stage,
                                        options: options.sorted { $0.points > $1.points })
         }
     }
@@ -344,7 +346,7 @@ final class GameViewModel {
     func tapTableMeld(_ index: Int) {
         guard isHumanTurn, state.phase == .play, state.table.indices.contains(index) else { return }
         guard selected.count == 1, let card = selected.first else {
-            flash("Select one card from your hand first.")
+            flash(String(localized: "Select one card from your hand first."))
             return
         }
         let meld = state.table[index]
@@ -355,21 +357,23 @@ final class GameViewModel {
             if options.count == 1 {
                 if perform(.extend(meldIndex: index, card: card, result: options[0])) { selected = [] }
             } else {
-                pendingChoice = MeldChoice(title: card.isJoker ? "Where does the joker go?" : "Where does \(card) go?",
+                pendingChoice = MeldChoice(title: card.isJoker ? String(localized: "Where does the joker go?")
+                                                                : String(localized: "Where does \(card.description) go?"),
                                            purpose: .extend(meldIndex: index, card: card), options: options)
             }
         } else {
-            flash("\(card) doesn't fit that \(meld.noun).")
+            flash(meld.isSet ? String(localized: "\(card.description) doesn't fit that set.")
+                             : String(localized: "\(card.description) doesn't fit that run."))
         }
     }
 
     func discardSelected() {
         guard selected.count == 1, let card = selected.first else {
-            flash("Select exactly one card to discard.")
+            flash(String(localized: "Select exactly one card to discard."))
             return
         }
         guard staged.isEmpty else {
-            flash("Lay down or cancel your staged sets & runs first.")
+            flash(String(localized: "Lay down or cancel your staged sets & runs first."))
             return
         }
         let done = withAnimation(config.flight) { perform(.discard(card), undoable: false) }
@@ -402,7 +406,7 @@ final class GameViewModel {
             finishIfOver()
             return true
         } catch {
-            flash(error.description.prefix(1).uppercased() + error.description.dropFirst() + ".")
+            flash(error.localizedMessage)
             return false
         }
     }
@@ -470,7 +474,8 @@ final class GameViewModel {
         guard !state.isFinished, !Task.isCancelled else { return }
         if let taken {
             // Easy to miss at full speed: announce it and give the human time to see it.
-            announce(Announcement(seat: seat, text: "\(name(of: seat)) took the \(taken) from the discard pile", card: taken))
+            announce(Announcement(seat: seat, text: String(localized: "\(name(of: seat)) took the \(taken.description) from the discard pile"),
+                                  card: taken))
             try? await Task.sleep(for: config.aiStepDelay * 3)
         }
         try? await Task.sleep(for: config.aiStepDelay)
@@ -489,9 +494,13 @@ final class GameViewModel {
     }
 
     /// "Matteo took the 7♥ from the discard pile, laid down a set and a run and discarded the K♥."
+    /// Each part is translated whole; the list is joined in the current language.
     static func summary(name: String, drew: Bool, taken: Card?, actions: [Action], closed: Bool) -> String {
         var parts: [String] = []
-        if drew { parts.append(taken.map { "took the \($0) from the discard pile" } ?? "drew") }
+        if drew {
+            parts.append(taken.map { String(localized: "took the \($0.description) from the discard pile") }
+                         ?? String(localized: "drew"))
+        }
         var melds: [Meld] = [], added: [Card] = [], swapped: [Card] = []
         var discarded: Card?
         for action in actions {
@@ -503,14 +512,17 @@ final class GameViewModel {
             case .drawStock, .drawDiscard: break
             }
         }
-        if !melds.isEmpty { parts.append("laid down \(Meld.phrase(melds))") }
-        if added.count == 1 { parts.append("added the \(added[0]) to the table") }
-        if added.count > 1 { parts.append("added \(added.count) cards to the table") }
-        if swapped.count == 1 { parts.append("swapped the \(swapped[0]) for a joker") }
-        if swapped.count > 1 { parts.append("swapped \(swapped.count) cards for jokers") }
-        if let discarded { parts.append(closed ? "discarded the \(discarded) and closed" : "discarded the \(discarded)") }
-        let list = parts.count > 1 ? parts.dropLast().joined(separator: ", ") + " and " + parts.last! : parts.first ?? "passed"
-        return "\(name) \(list)."
+        if !melds.isEmpty { parts.append(String(localized: "laid down \(Localized.melds(melds))")) }
+        if added.count == 1 { parts.append(String(localized: "added the \(added[0].description) to the table")) }
+        if added.count > 1 { parts.append(String(localized: "added \(added.count) cards to the table")) }
+        if swapped.count == 1 { parts.append(String(localized: "swapped the \(swapped[0].description) for a joker")) }
+        if swapped.count > 1 { parts.append(String(localized: "swapped \(swapped.count) cards for jokers")) }
+        if let discarded {
+            parts.append(closed ? String(localized: "discarded the \(discarded.description) and closed")
+                                : String(localized: "discarded the \(discarded.description)"))
+        }
+        let list = parts.isEmpty ? String(localized: "passed") : parts.formatted(.list(type: .and))
+        return String(localized: "\(name) \(list).")
     }
 
     /// Runs the (possibly expensive) policy off the main actor.

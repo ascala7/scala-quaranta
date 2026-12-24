@@ -26,7 +26,7 @@ struct HomeView: View {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "Version \(version) (\(build))"
+        return String(localized: "Version \(version) (\(build))")
     }
 
     var body: some View {
@@ -34,7 +34,7 @@ struct HomeView: View {
             FeltBackground()
             ScrollView {
                 VStack(spacing: 18) {
-                    Text("Scala Quaranta")
+                    Text(verbatim: "Scala Quaranta")
                         .font(.system(size: 36, weight: .heavy, design: .serif))
                         .foregroundStyle(.white)
                         .padding(.top, 24)
@@ -75,12 +75,16 @@ struct HomeView: View {
     private func resumeCard(_ c: GameConfig, _ state: GameState) -> some View {
         let names = GameViewModel.computerNames(for: c)
         let opponents = (1..<c.playerCount).compactMap { names[$0] }.formatted(.list(type: .and))
-        let turn = state.current == 0 ? "Your turn" : "\(names[state.current] ?? "Computer")'s turn"
+        let turn = state.current == 0 ? String(localized: "Your turn")
+            : String(localized: "\(names[state.current] ?? String(localized: "Computer"))'s turn")
+        let held = state.players[0].hand.count
+        let hold = state.players[0].hasOpened ? String(localized: "you hold \(held) cards, opened")
+            : String(localized: "you hold \(held) cards")
         return VStack(alignment: .leading, spacing: 10) {
             Label("Game in progress", systemImage: "suit.spade.fill").font(.headline)
             Text("You vs \(opponents) · \(c.difficulty.title)")
                 .font(.subheadline)
-            Text("\(turn) · you hold \(state.players[0].hand.count) card\(state.players[0].hand.count == 1 ? "" : "s")\(state.players[0].hasOpened ? ", opened" : "")")
+            Text(verbatim: "\(turn) · \(hold)")
                 .font(.footnote).foregroundStyle(.secondary)
             Button(action: onResume) {
                 Text("Resume").font(.title3.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 6)
@@ -98,11 +102,11 @@ struct HomeView: View {
             Text("New game").font(.title3.weight(.bold))
             section("Players") {
                 Picker("Players", selection: $config.playerCount) {
-                    ForEach(2...4, id: \.self) { Text("\($0)").tag($0) }
+                    ForEach(2...4, id: \.self) { Text(verbatim: "\($0)").tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("setup.players")
-                Text("You + \(config.playerCount - 1) computer\(config.playerCount == 2 ? "" : "s")")
+                Text("You + \(config.playerCount - 1) computers")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             section("Computer difficulty") {
@@ -138,8 +142,8 @@ struct HomeView: View {
                 Image(systemName: "chart.bar.fill").font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Your stats").font(.headline)
-                    Text(stats.played == 0 ? "No games played yet"
-                         : "\(stats.played) played · \(stats.wins) won (\(Int((stats.winRate * 100).rounded()))%)")
+                    Text(stats.played == 0 ? String(localized: "No games played yet")
+                         : String(localized: "\(stats.played) played · \(stats.wins) won (\(Int((stats.winRate * 100).rounded()))%)"))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -193,8 +197,8 @@ struct HomeView: View {
                 .font(.subheadline)
                 .accessibilityIdentifier("settings.noPlayableDiscards")
             Text(noPlayableDiscards
-                 ? "House rule: you can't discard a card that fits a set or run on the table, even after opening — except your last card, to win."
-                 : "Base rules: only players who haven't opened are barred from discarding a card that fits a set or run on the table.")
+                 ? String(localized: "House rule: you can't discard a card that fits a set or run on the table, even after opening — except your last card, to win.")
+                 : String(localized: "Base rules: only players who haven't opened are barred from discarding a card that fits a set or run on the table."))
                 .font(.footnote).foregroundStyle(.secondary)
             Text("Applies to new games.")
                 .font(.footnote).foregroundStyle(.secondary)
@@ -212,7 +216,7 @@ struct HomeView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
-    private func sizePicker(_ title: String, _ size: Binding<CardSize>, id: String) -> some View {
+    private func sizePicker(_ title: LocalizedStringKey, _ size: Binding<CardSize>, id: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.subheadline)
             Picker(title, selection: size) {
@@ -229,7 +233,7 @@ struct HomeView: View {
         onStart()
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.headline)
             content()
@@ -271,7 +275,7 @@ struct StatsView: View {
                 Section("By difficulty") {
                     ForEach(Difficulty.allCases, id: \.self) { d in
                         let r = stats.byDifficulty[d.rawValue] ?? .init()
-                        LabeledContent(d.title, value: r.played == 0 ? "–" : "\(r.wins) of \(r.played) won")
+                        LabeledContent(d.title, value: r.played == 0 ? "–" : String(localized: "\(r.wins) of \(r.played) won"))
                     }
                 }
                 Section {
@@ -290,7 +294,7 @@ struct StatsView: View {
         }
     }
 
-    private func row(_ title: String, _ value: Int, id: String) -> some View {
+    private func row(_ title: LocalizedStringKey, _ value: Int, id: String) -> some View {
         LabeledContent(title, value: "\(value)")
             .accessibilityIdentifier("stats.\(id)")
     }

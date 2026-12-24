@@ -49,8 +49,8 @@ struct RulesView: View {
         .accessibilityIdentifier("rules")
     }
 
-    private var discardingRules: [String] {
-        var rules = [
+    private var discardingRules: [LocalizedStringKey] {
+        var rules: [LocalizedStringKey] = [
             "You can't discard the card you just took from the discard pile.",
             "Before opening, you can't discard a joker or a card that fits a set or run on the table.",
         ]
@@ -62,9 +62,9 @@ struct RulesView: View {
         return rules
     }
 
-    private func section(_ title: String, _ lines: [String]) -> some View {
+    private func section(_ title: LocalizedStringKey, _ lines: [LocalizedStringKey]) -> some View {
         Section(title) {
-            ForEach(lines, id: \.self) { Text($0).font(.callout) }
+            ForEach(lines.indices, id: \.self) { Text(lines[$0]).font(.callout) }
         }
     }
 }

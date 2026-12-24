@@ -49,8 +49,8 @@ struct AppIconArt: View {
                     .frame(height: 170 * 2.6)
                 // Two lines: "Scala Quaranta" on one line would be too small to read on a phone.
                 VStack(spacing: -24) {
-                    Text("Scala")
-                    Text("Quaranta")
+                    Text(verbatim: "Scala")
+                    Text(verbatim: "Quaranta")
                 }
                 .font(.system(size: 170, weight: .heavy, design: .serif))
                 .foregroundStyle(.white)
