@@ -23,8 +23,8 @@ final class AppStoreScreenshots: XCTestCase {
         app = XCUIApplication()
         // Store screenshots show the default settings: tips and turn summaries on, no developer UI.
         app.launchArguments = args + ["-showTips", "YES", "-showTurnSummaries", "YES",
-                                      "-developerMode", "NO", "-tableCardSize", "large",
-                                      "-handCardSize", "medium"]
+                                      "-developerMode", "NO", "-tableCardSize", "medium",
+                                      "-handCardSize", "small"]   // the defaults
         app.launch()
     }
 
