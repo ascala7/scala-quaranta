@@ -379,4 +379,32 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(version.exists)
         XCTAssertTrue(version.label.hasPrefix("Version 1."), version.label)
     }
+
+    /// An iPhone set to Italian gets the app in Italian: Home, How to play and the table.
+    func testItalian() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetState", "YES", "-AppleLanguages", "(it)", "-AppleLocale", "it_IT"]
+        app.launch()
+        let rules = app.buttons["home.rules"]
+        XCTAssertTrue(rules.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["setup.start"].label, "Distribuisci")
+        XCTAssertTrue(app.staticTexts["home.version"].label.hasPrefix("Versione 1."))
+        let page = app.navigationBars["Come si gioca"]
+        app.swipeUp()
+        for _ in 0..<3 where !page.exists {
+            rules.tap()
+            _ = page.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(page.exists)
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] 'Sii il primo a liberarti'")).firstMatch.exists)
+        app.buttons["Fine"].tap()
+
+        app.terminate()
+        app.launchArguments = ["-autostart", "YES", "-players", "2", "-seed", "2", "-fastAI", "YES",
+                               "-AppleLanguages", "(it)", "-AppleLocale", "it_IT"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Tocca a te"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["prompt"].label.hasPrefix("Pesca dal mazzo"), app.staticTexts["prompt"].label)
+    }
 }

@@ -246,6 +246,14 @@ AppKit (same renderer as iOS), not a browser. Cards are 2.5 × 3.5 (`cardAspect`
   [`GAME_RULES.md`](GAME_RULES.md) as played here: change both together.
 - Confirmations use `.alert` with an explicit Cancel, not `.confirmationDialog`: on iOS 27 a
   dialog dismissed by tapping outside it made the next presentation fail (every other tap).
+- **Languages: English and Italian.** All player-facing text goes through
+  `App/Sources/Localizable.xcstrings`: string literals in `Text`, `Button`, etc. are picked up
+  automatically; text built as a `String` must use `String(localized:)` (a plain `String` passed to
+  `Text` is shown untranslated). Engine text stays English and is translated in the app
+  (`Model/Localized.swift`: rule errors, "a set and 2 runs"). After changing text, run
+  `App/scripts/sync-strings.sh`, which lists strings missing Italian; translate them (Italian
+  terms: tris, scala, aprire, chiudere, calare, attaccare, mazzo, scarti, jolly). iOS picks the
+  iPhone's language; `-AppleLanguages "(it)"` forces Italian (UI test `testItalian`).
 - Player-facing text says **set / run** ("sets & runs"), never "meld" (`Meld.noun`,
   `Meld.phrase`); "meld" stays the code term.
 

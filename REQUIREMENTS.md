@@ -34,6 +34,8 @@ Game rules are in [GAME_RULES.md](GAME_RULES.md); this file covers the app.
     (jokers you put on the table, in new sets & runs or added to existing ones)
   - A game abandoned for a new one counts as played and lost
   - Stats can be reset
+- Languages: English and Italian, following the iPhone's language (or the per-app language in
+  Settings); any other language gets English
 - Card size, separately for the table and the hand: Extra small, Small, Medium, Large, Extra large (Home →
   Settings, and the table's menu to adjust mid-game). Table cards default to Medium, hand cards
   to Small (1.0's Large and Medium: version 1.1 renamed the sizes a step down, keeping each

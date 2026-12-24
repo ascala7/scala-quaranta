@@ -42,13 +42,19 @@ struct GameConfig: Hashable, Codable {
 }
 
 extension Difficulty {
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .easy: String(localized: "Easy")
+        case .medium: String(localized: "Medium")
+        case .hard: String(localized: "Hard")
+        }
+    }
 
     var blurb: String {
         switch self {
-        case .easy: "Greedy and careless — makes mistakes."
-        case .medium: "Finds the best sets and runs, counts cards, avoids feeding you."
-        case .hard: "Holds sets and runs back and simulates plausible futures."
+        case .easy: String(localized: "Greedy and careless — makes mistakes.")
+        case .medium: String(localized: "Finds the best sets and runs, counts cards, avoids feeding you.")
+        case .hard: String(localized: "Holds sets and runs back and simulates plausible futures.")
         }
     }
 }
@@ -78,11 +84,11 @@ enum CardSize: String, CaseIterable, Identifiable {
     }
     var title: String {
         switch self {
-        case .extraSmall: "Extra small"
-        case .small: "Small"
-        case .medium: "Medium"
-        case .large: "Large"
-        case .extraLarge: "Extra large"
+        case .extraSmall: String(localized: "Extra small")
+        case .small: String(localized: "Small")
+        case .medium: String(localized: "Medium")
+        case .large: String(localized: "Large")
+        case .extraLarge: String(localized: "Extra large")
         }
     }
     var short: String {

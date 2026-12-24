@@ -14,6 +14,9 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
   hand. The sizes now run Extra small, Small, Medium, Large, Extra large; your cards stay the
   size you had chosen (the old sizes moved down a step and kept their size).
 
+- Italian: the whole app is now available in Italian, chosen automatically when your iPhone is
+  set to Italian (or pick it for this app alone in Settings → Scala Quaranta → Language).
+
 ### Changed
 - House rule: you can now discard your last card to win even if it fits a set or run on the
   table. Before, a card that fit the table could never be discarded, so you could get stuck
@@ -21,6 +24,8 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
 
 ### Internal
 - Added `CHANGELOG.md` and a pull request template that asks for a changelog entry.
+- Localization: `Localizable.xcstrings` string catalog (English source, Italian), engine messages
+  translated in the app (`Localized.swift`), `scripts/sync-strings.sh`, and an Italian UI test.
 
 ## [1.0.0] — 2026-12-24
 
