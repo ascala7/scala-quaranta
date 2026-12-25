@@ -279,6 +279,35 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(status.label.contains("/40"), status.label)
     }
 
+    /// Taking the discard, leaving the app and coming back keeps Undo: the card can still go back
+    /// (1.0 lost Undo on relaunch, leaving a player who couldn't open with the card stuck).
+    func testUndoSurvivesRelaunchAfterTakingTheDiscard() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetState", "YES", "-fastAI", "YES", "-showTips", "YES"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(app.buttons["setup.start"].waitForExistence(timeout: 10))
+        tapDeal(app)
+        waitForOurDraw(app.staticTexts["prompt"], timeout: 20)
+        let hand = any.matching(NSPredicate(format: "identifier BEGINSWITH 'hand.card.'"))
+        XCTAssertEqual(hand.count, 13)
+        any["discardPile"].tap()
+        XCTAssertTrue(hand.element(boundBy: 13).waitForExistence(timeout: 3), "the discard was taken")
+        app.terminate()
+
+        app.launchArguments = ["-fastAI", "YES", "-showTips", "YES"]
+        app.launch()
+        let resume = app.buttons["home.resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 10))
+        tapUntilTable(resume, app)
+        XCTAssertTrue(hand.element(boundBy: 13).waitForExistence(timeout: 5), "still holding the discard")
+        let undo = app.buttons["button.undo"]
+        XCTAssertTrue(undo.isEnabled, "Undo is still available after relaunching")
+        undo.tap()
+        waitForOurDraw(app.staticTexts["prompt"], timeout: 5)
+        XCTAssertEqual(hand.count, 13, "the card went back on the discard pile")
+    }
+
     /// Before opening you may take a discard you can't open with; you're told to open with it,
     /// can't discard, close the message with ✕, and Undo gives the card back.
     func testTakingDiscardYouCannotOpenWithCanBeUndone() {

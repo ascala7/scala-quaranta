@@ -138,6 +138,11 @@ final class GameViewModel {
         rng = saved.aiRNG
         handSort = saved.handSort
         handOrder = saved.handOrder
+        // 1.0 didn't save Undo: someone who took the discard before opening and then left the app
+        // came back unable to open or undo. Give them back the step that returns the card.
+        undoStack = saved.undoStack
+            ?? (state.current == human && state.mustOpenWith != nil ? state.returningDiscard().map { [$0] } : nil)
+            ?? []
         save()   // the designated init saved a fresh deal; put the real game back
     }
 
@@ -149,7 +154,7 @@ final class GameViewModel {
     func save() {
         guard config.persist, !state.isFinished else { return }
         GameStore.save(SavedGame(config: config, state: state, aiRNG: rng, handOrder: handOrder,
-                                 handSort: handSort, savedAt: .now))
+                                 handSort: handSort, savedAt: .now, undoStack: undoStack))
     }
 
     /// Records the finished game in the stats and drops the save. Runs once per game.
@@ -297,6 +302,7 @@ final class GameViewModel {
         case .draw:
             // Undoable: the card was face up, so taking it back reveals nothing.
             _ = withAnimation(config.flight) { perform(.drawDiscard) }
+            save()
         case .play:
             discardSelected()
         default:
@@ -388,6 +394,7 @@ final class GameViewModel {
         state = previous
         selected = []
         staged = []
+        save()
     }
 
     func dismissMessage() { message = nil }
