@@ -10,6 +10,9 @@ struct SavedGame: Codable {
     var handOrder: [Card]
     var handSort: HandSort
     var savedAt: Date
+    /// The positions Undo steps back through this turn (taking the discard, laying down). Absent in
+    /// saves from 1.0, which loads as nil.
+    var undoStack: [GameState]? = nil
 }
 
 /// The in-progress game, as one JSON file in Application Support.

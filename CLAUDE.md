@@ -106,7 +106,9 @@ shrink the table before stale rows are torn down.
 
 Saving & stats: `GameStore` keeps the unfinished game as JSON in Application Support
 (`GameState` is `Codable`; the AI's RNG is saved too, so play continues identically); saved on
-deal, after every turn, after your draw, and when the app leaves the foreground. `StatsStore`
+deal, after every turn, after your draw (stock or discard), after Undo, and when the app leaves the
+foreground. The save includes the Undo steps (`SavedGame.undoStack`; nil in 1.0 saves, which
+rebuild the take-the-discard step with `GameState.returningDiscard()` so nobody is stuck). `StatsStore`
 (UserDefaults) records a game when it ends or is abandoned for a new one (a loss). Scripted
 launches (`-autostart`) never persist; `-resetState YES` clears both at launch (UI tests).
 Pacing lives in `GameConfig` (`aiStepDelay` 0.9 s, `flightSeconds` 0.75; `-fastAI` shrinks both).

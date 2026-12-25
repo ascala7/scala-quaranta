@@ -14,6 +14,11 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
   table. Before, a card that fit the table could never be discarded, so you could get stuck
   holding cards that all fit. (Turning the house rule off still plays the base rules.)
 
+### Fixed
+- Taking the discard pile's card, leaving the app and coming back no longer gets you stuck: Undo
+  still works, so you can put the card back if you can't open with it. Games already stuck this
+  way get Undo back after the update.
+
 ### Internal
 - Added `CHANGELOG.md` and a pull request template that asks for a changelog entry.
 
