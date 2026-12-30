@@ -148,6 +148,15 @@ enum Settings {
     /// Read when a game is dealt, like the rule above; launch argument `-closeWithoutDiscard NO`.
     static let closeWithoutDiscardKey = "closeWithoutDiscard"
 
+    /// Forgets the player's settings (UI tests only, see the app's init): card sizes, tips,
+    /// turn summaries and rules go back to their defaults.
+    static func resetToDefaults() {
+        for key in [tableCardSizeKey, handCardSizeKey, showTipsKey, showTurnSummariesKey, noPlayableDiscardsKey,
+                    closeWithoutDiscardKey] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
     static var rules: RuleOptions {
         let d = UserDefaults.standard
         func on(_ key: String) -> Bool { d.object(forKey: key) == nil || d.bool(forKey: key) }
