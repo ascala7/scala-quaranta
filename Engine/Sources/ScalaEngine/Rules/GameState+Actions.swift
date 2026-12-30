@@ -126,6 +126,22 @@ extension GameState {
     /// The card an unopened player took from the discard pile: they must open with it this turn.
     public var mustOpenWith: Card? { currentPlayer.hasOpened ? nil : takenFromDiscard }
 
+    /// The position before the current player took the discard, if that was the last thing that
+    /// happened (nothing laid down since): the card goes back on the pile and they draw again.
+    /// What the app's Undo does; this rebuilds it for a saved game that has no undo history.
+    public func returningDiscard() -> GameState? {
+        guard phase == .play, let card = takenFromDiscard,
+              case .drewDiscard(let player, let taken)? = history.last, player == current, taken == card,
+              let i = players[current].hand.lastIndex(of: card) else { return nil }
+        var s = self
+        s.players[current].hand.remove(at: i)
+        s.discardPile.append(card)
+        s.takenFromDiscard = nil
+        s.history.removeLast()
+        s.phase = .draw
+        return s
+    }
+
     /// Legal `.extend` and `.swapJoker` actions right now (new melds are open-ended and are
     /// produced by the solver instead).
     public var tableActions: [Action] {

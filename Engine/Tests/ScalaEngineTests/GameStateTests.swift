@@ -49,6 +49,22 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
         #expect(GameState.deal(playerCount: 3, seed: 9) != GameState.deal(playerCount: 3, seed: 10))
     }
 
+    @Test func returningTheDiscardRestoresThePositionBeforeTakingIt() throws {
+        // What the app rebuilds for a saved game that lost its Undo (1.0 didn't save it).
+        let g = (UInt64(0)..<100).lazy.map { GameState.deal(playerCount: 2, seed: $0) }.first { !$0.canDrawDiscard }!
+        let took = try g.applying(.drawDiscard)
+        #expect(took.returningDiscard() == g)
+        // Only right after taking it: not after a stock draw, nor once something was laid down.
+        #expect(try g.applying(.drawStock).returningDiscard() == nil)
+        let open = position(hand: "KH KD 9S 9H 9D 2C", discards: Card.parse("KC"))
+        let drawn = try GameState(players: open.players, stock: open.stock, discardPile: open.discardPile,
+                                  table: [], current: 0, phase: .draw, turnNumber: 10, rules: .base)
+            .applying(.drawDiscard)
+        #expect(drawn.returningDiscard() != nil)
+        let laid = try drawn.applying(.meld([meld("KH KD KC"), meld("9S 9H 9D")]))
+        #expect(laid.returningDiscard() == nil)
+    }
+
     @Test func unopenedPlayerWhoCannotOpenWithTheDiscardIsStuckWithIt() throws {
         // A deal whose face-up card doesn't make an opening possible. Taking it is allowed,
         // but then the turn can't end: no discard until opening with it (the app offers Undo).
