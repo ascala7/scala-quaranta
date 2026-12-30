@@ -13,7 +13,7 @@ struct SplashView: View {
                     .scaleEffect(appeared ? 1 : 0.8)
                     .opacity(appeared ? 1 : 0)
                 VStack(spacing: 6) {
-                    Text("Scala Quaranta")
+                    Text(verbatim: "Scala Quaranta")
                         .font(.system(size: 46, weight: .heavy, design: .serif))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

@@ -63,7 +63,9 @@ struct TableView: View {
                     Toast(text: message) { game.dismissMessage() }
                 }
                 if let choice = game.pendingChoice {
-                    MeldChoicePicker(choice: choice, cardWidth: (w * 0.15).rounded()) { meld in
+                    MeldChoicePicker(choice: choice,
+                                     cardWidth: MeldChoicePicker.cardWidth(for: choice, in: geo.size,
+                                                                           scale: tableCardSize.scale)) { meld in
                         withAnimation(.snappy) {
                             if let meld { game.resolve(choice, with: meld) } else { game.pendingChoice = nil }
                         }
@@ -116,11 +118,12 @@ struct TableView: View {
             }
             VStack(spacing: 8) {
                 IconButton(symbol: game.handSort == .suit ? "suit.club.fill" : "number",
-                           label: "Sort hand by \(game.handSort == .suit ? "rank" : "suit")") {
+                           label: game.handSort == .suit ? String(localized: "Sort hand by rank")
+                                                          : String(localized: "Sort hand by suit")) {
                     withAnimation(.snappy) { game.sortHand() }
                 }
                 .accessibilityIdentifier("button.sort")
-                IconButton(symbol: "arrow.uturn.backward", label: "Undo") {
+                IconButton(symbol: "arrow.uturn.backward", label: String(localized: "Undo")) {
                     withAnimation(.snappy) { game.undo() }
                 }
                 .disabled(!game.canUndo)
@@ -161,7 +164,8 @@ struct TableView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 if !game.staged.isEmpty {
-                    Text(game.me.hasOpened ? "Ready to lay down" : "Opening · \(game.stagedPoints)/\(Rules.openingMinimum) pts")
+                    Text(game.me.hasOpened ? String(localized: "Ready to lay down")
+                         : String(localized: "Opening · \(game.stagedPoints)/\(Rules.openingMinimum) pts"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(game.me.hasOpened || game.stagedPoints >= Rules.openingMinimum ? .yellow : .orange)
                     FlowLayout(spacing: 10) {
@@ -342,10 +346,10 @@ struct TableView: View {
 
             HStack(spacing: 8) {
                 if game.state.isFinished && game.resultsPanel == .hidden {
-                    PillButton(title: "Results", symbol: "list.number", id: "button.results") {
+                    PillButton(title: String(localized: "Results"), symbol: "list.number", id: "button.results") {
                         withAnimation { game.resultsPanel = .shown }
                     }
-                    PillButton(title: "Deal again", symbol: "arrow.clockwise", prominent: true, id: "button.dealAgain",
+                    PillButton(title: String(localized: "Deal again"), symbol: "arrow.clockwise", prominent: true, id: "button.dealAgain",
                                action: onNewGame)
                 }
                 if game.isHumanTurn && game.state.phase == .play {
@@ -355,16 +359,17 @@ struct TableView: View {
                         }
                     }
                     if !game.staged.isEmpty {
-                        PillButton(title: game.me.hasOpened ? "Lay down" : "Open (\(game.stagedPoints))",
+                        PillButton(title: game.me.hasOpened ? String(localized: "Lay down")
+                                                       : String(localized: "Open (\(game.stagedPoints))"),
                                    symbol: "arrow.down.to.line", prominent: true, id: "button.layDown") {
                             withAnimation(.snappy) { game.layDown() }
                         }
-                        PillButton(title: "Cancel", symbol: "xmark", id: "button.cancel") {
+                        PillButton(title: String(localized: "Cancel"), symbol: "xmark", id: "button.cancel") {
                             withAnimation(.snappy) { game.cancelStaged() }
                         }
                     }
                     if game.selected.count == 1 && game.staged.isEmpty {
-                        PillButton(title: "Discard", symbol: "arrow.up.right", prominent: true, id: "button.discard") {
+                        PillButton(title: String(localized: "Discard"), symbol: "arrow.up.right", prominent: true, id: "button.discard") {
                             withAnimation(.snappy) { game.discardSelected() }
                         }
                     }
@@ -397,7 +402,7 @@ private struct Piles: View {
                     .accessibilityIdentifier("stock")
                     .accessibilityLabel("Stock, \(game.state.stock.count) cards")
                     .accessibilityAddTraits(.isButton)
-                Text("\(game.state.stock.count)").font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.7))
+                Text(verbatim: "\(game.state.stock.count)").font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.7))
             }
             VStack(spacing: 4) {
                 Group {
@@ -417,7 +422,8 @@ private struct Piles: View {
                 .onTapGesture { withAnimation(.snappy) { game.tapDiscardPile() } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityIdentifier("discardPile")
-                .accessibilityLabel("Discard pile" + (game.state.topDiscard.map { ", top card \($0.accessibilityName)" } ?? ", empty"))
+                .accessibilityLabel(game.state.topDiscard.map { String(localized: "Discard pile, top card \($0.accessibilityName)") }
+                                    ?? String(localized: "Discard pile, empty"))
                 .accessibilityAddTraits(.isButton)
                 Text("discard").font(.caption2).foregroundStyle(.white.opacity(0.7))
             }
@@ -504,7 +510,7 @@ private struct OpponentBadge: View {
                 }
                 Circle().fill(seatColor(seat)).frame(width: 7, height: 7)
                 Text(game.name(of: seat)).font(.caption2.weight(.bold))
-                Text("\(player.hand.count)")
+                Text(verbatim: "\(player.hand.count)")
                     .font(.caption2.monospacedDigit().weight(.semibold))
                     .padding(.horizontal, 5)
                     .background(.white.opacity(0.2), in: Capsule())
@@ -596,7 +602,7 @@ private struct CompactBadge: View {
                 .fixedSize()
                 .rotationEffect(.degrees(-90))
                 .frame(width: 14, height: CGFloat(game.name(of: seat).count) * 6.5 + 4)
-            Text("\(player.hand.count)")
+            Text(verbatim: "\(player.hand.count)")
                 .font(.caption2.monospacedDigit().weight(.semibold))
                 .frame(minWidth: 18)
                 .background(.white.opacity(0.2), in: Capsule())
@@ -609,7 +615,9 @@ private struct CompactBadge: View {
         .padding(.vertical, 5)
         .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(game.name(of: seat)), \(player.hand.count) cards\(player.hasOpened ? ", opened" : "")")
+        .accessibilityLabel(player.hasOpened
+                            ? String(localized: "\(game.name(of: seat)), \(player.hand.count) cards, opened")
+                            : String(localized: "\(game.name(of: seat)), \(player.hand.count) cards"))
         .accessibilityIdentifier("opponent.\(seat)")
     }
 }
@@ -680,6 +688,18 @@ private struct MeldChoicePicker: View {
     let cardWidth: CGFloat
     var onPick: (Meld?) -> Void
 
+    /// Big enough to read the joker's label: a step above the table cards (they follow the table
+    /// size setting), but never wider than the panel or so tall that the options leave the screen.
+    static func cardWidth(for choice: MeldChoice, in size: CGSize, scale: CGFloat) -> CGFloat {
+        let wanted = size.width * 0.2 * scale
+        let longest = CGFloat(choice.options.map(\.cards.count).max() ?? 3)
+        let inner = size.width - 2 * 24 - 2 * 18 - 2 * 10        // screen, panel and option padding
+        let fitsWidth = inner / (1 + 0.36 * (longest - 1))        // MeldView overlaps cards by 64%
+        let perOption = size.height * 0.62 / CGFloat(max(choice.options.count, 1)) - 44   // label, padding
+        let fitsHeight = perOption / cardAspect
+        return max(40, min(wanted, fitsWidth, fitsHeight)).rounded()
+    }
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.5).ignoresSafeArea()
@@ -711,7 +731,7 @@ private struct MeldChoicePicker: View {
                     .accessibilityIdentifier("choice.cancel")
             }
             .padding(18)
-            .frame(maxWidth: 340)
+            .frame(maxWidth: 500)
             .background(Color(red: 0.05, green: 0.22, blue: 0.11).opacity(0.97), in: RoundedRectangle(cornerRadius: 20))
             .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.15)))
             .shadow(radius: 16)
@@ -771,7 +791,8 @@ private struct GameOverView: View {
                 Image(systemName: winner == game.human ? "crown.fill" : "flag.checkered")
                     .font(.system(size: 44))
                     .foregroundStyle(winner == game.human ? .yellow : .white)
-                Text(winner == game.human ? "You win!" : winner.map { "\(game.name(of: $0)) wins" } ?? "Stalemate")
+                Text(winner == game.human ? String(localized: "You win!")
+                     : winner.map { String(localized: "\(game.name(of: $0)) wins") } ?? String(localized: "Stalemate"))
                     .font(.system(size: 32, weight: .heavy, design: .serif))
                     .accessibilityIdentifier("gameover.title")
                 VStack(alignment: .leading, spacing: 4) {
@@ -779,7 +800,9 @@ private struct GameOverView: View {
                         HStack {
                             Text(game.name(of: seat))
                             Spacer()
-                            Text(seat == winner ? "closed" : "\(game.state.players[seat].hand.count) card\(game.state.players[seat].hand.count == 1 ? "" : "s") · \(game.state.handValue(of: seat)) pts")
+                            Text(seat == winner ? String(localized: "closed")
+                                 : Localized.cards(game.state.players[seat].hand.count) + " · "
+                                   + String(localized: "\(game.state.handValue(of: seat)) pts"))
                                 .monospacedDigit()
                         }
                         .font(.subheadline)

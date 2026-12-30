@@ -19,15 +19,20 @@ extension Card {
     }
 
     var accessibilityName: String {
-        guard let f = face else { return "Joker" }
+        guard let f = face else { return String(localized: "Joker") }
         let rank = switch f.rank {
-        case .ace: "Ace"
-        case .jack: "Jack"
-        case .queen: "Queen"
-        case .king: "King"
+        case .ace: String(localized: "Ace")
+        case .jack: String(localized: "Jack")
+        case .queen: String(localized: "Queen")
+        case .king: String(localized: "King")
         default: String(f.rank.rawValue)
         }
-        return "\(rank) of \(["Clubs", "Diamonds", "Hearts", "Spades"][f.suit.rawValue])"
+        return switch f.suit {
+        case .clubs: String(localized: "\(rank) of Clubs")
+        case .diamonds: String(localized: "\(rank) of Diamonds")
+        case .hearts: String(localized: "\(rank) of Hearts")
+        case .spades: String(localized: "\(rank) of Spades")
+        }
     }
 }
 
@@ -83,7 +88,7 @@ struct CardView: View {
             .matchedCard(card, in: namespace)
             .frame(width: width, height: width * cardAspect)
             .accessibilityElement()
-            .accessibilityLabel(shown?.accessibilityName ?? "Face-down card")
+            .accessibilityLabel(shown?.accessibilityName ?? String(localized: "Face-down card"))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -146,6 +151,6 @@ struct MeldView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(meld.noun.capitalized + ": " + meld.description)
+        .accessibilityLabel(Localized.noun(meld) + ": " + meld.description)
     }
 }

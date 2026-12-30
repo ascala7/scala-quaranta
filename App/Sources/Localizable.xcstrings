@@ -1,0 +1,2460 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@."
+          }
+        }
+      }
+    },
+    "%@ closed and wins." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ chiude e vince."
+          }
+        }
+      }
+    },
+    "%@ doesn't fit that run." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non va in quella scala."
+          }
+        }
+      }
+    },
+    "%@ doesn't fit that set." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non va in quel tris."
+          }
+        }
+      }
+    },
+    "%@ is not in your hand." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non è nella tua mano."
+          }
+        }
+      }
+    },
+    "%@ is playing…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gioca %@…"
+          }
+        }
+      }
+    },
+    "%@ is thinking…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sta pensando…"
+          }
+        }
+      }
+    },
+    "%@ is used twice." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ è usata due volte."
+          }
+        }
+      }
+    },
+    "%@ of Clubs" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ di fiori"
+          }
+        }
+      }
+    },
+    "%@ of Diamonds" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ di quadri"
+          }
+        }
+      }
+    },
+    "%@ of Hearts" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ di cuori"
+          }
+        }
+      }
+    },
+    "%@ of Spades" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ di picche"
+          }
+        }
+      }
+    },
+    "%@ took the %@ from the discard pile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ took the %2$@ from the discard pile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ha preso %2$@ dagli scarti"
+          }
+        }
+      }
+    },
+    "%@ wins" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vince %@"
+          }
+        }
+      }
+    },
+    "%@'s turn" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca a %@"
+          }
+        }
+      }
+    },
+    "%@, %lld cards" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@n@"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg card"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg cards"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@n@"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg carta"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg carte"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, %lld cards, opened" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@n@, opened"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg card"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg cards"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@n@, ha aperto"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg carta"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg carte"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld cards" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld won" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld won"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld vinte su %2$lld"
+          }
+        }
+      }
+    },
+    "%lld played · %lld won (%lld%%)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld played · %2$lld won (%3$lld%%)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giocate %1$lld · vinte %2$lld (%3$lld%%)"
+          }
+        }
+      }
+    },
+    "%lld points" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld pts" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt"
+          }
+        }
+      }
+    },
+    "%lld runs" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "a run"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld runs"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "una scala"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scale"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld sets" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "a set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sets"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "un tris"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tris"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1. Draw the top card of the stock or of the discard pile." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Pesca la prima carta del mazzo o degli scarti."
+          }
+        }
+      }
+    },
+    "2. If you like, lay down sets and runs, or add cards to any set or run on the table (yours or anyone's). You can swap a natural card for a joker on the table that stands for it, and take the joker." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Se vuoi, cala tris e scale, o attacca carte a qualsiasi tris o scala sul tavolo (tuoi o degli altri). Puoi anche sostituire un jolly sul tavolo con la carta che rappresenta e prenderti il jolly."
+          }
+        }
+      }
+    },
+    "3. Discard one card face up. That ends your turn." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Scarta una carta scoperta: il tuo turno finisce."
+          }
+        }
+      }
+    },
+    "40" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40"
+          }
+        }
+      }
+    },
+    "A joker can stand in for any card, at most two jokers per set or run. You say which card it stands for." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il jolly può sostituire qualsiasi carta, al massimo due jolly per tris o scala. Sei tu a dire quale carta rappresenta."
+          }
+        }
+      }
+    },
+    "A line under the table for each computer's turn, e.g. \"Matteo drew and discarded the K♥\"." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una riga sotto il tavolo per ogni turno del computer, per esempio «Matteo ha pescato e ha scartato K♥»."
+          }
+        }
+      }
+    },
+    "A run is 3 or more cards in a row in one suit: 5♥ 6♥ 7♥. An ace can be low (A 2 3) or high (Q K A), but a run can't wrap around (K A 2)." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una scala è fatta di 3 o più carte consecutive dello stesso seme: 5♥ 6♥ 7♥. L’asso può stare in basso (A 2 3) o in alto (Q K A), ma la scala non può girare (K A 2)."
+          }
+        }
+      }
+    },
+    "A set is 3 or 4 cards of the same rank in different suits: 7♠ 7♥ 7♦." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tris è fatto di 3 o 4 carte dello stesso valore e di semi diversi: 7♠ 7♥ 7♦."
+          }
+        }
+      }
+    },
+    "AI reasoning" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ragionamento dell’IA"
+          }
+        }
+      }
+    },
+    "AI reasoning log" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro del ragionamento"
+          }
+        }
+      }
+    },
+    "AI reasoning ticker" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ragionamento in diretta"
+          }
+        }
+      }
+    },
+    "Ace" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asso"
+          }
+        }
+      }
+    },
+    "Also in the table's ⋯ menu, to adjust while playing. Text follows your iPhone's Text Size setting." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche nel menu ⋯ del tavolo, per cambiarle mentre giochi. Il testo segue le dimensioni del testo impostate sull’iPhone."
+          }
+        }
+      }
+    },
+    "Applies to new games." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vale per le nuove partite."
+          }
+        }
+      }
+    },
+    "Base rules: only players who haven't opened are barred from discarding a card that fits a set or run on the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regole base: solo chi non ha ancora aperto non può scartare una carta che si attacca a un tris o a una scala sul tavolo."
+          }
+        }
+      }
+    },
+    "Be the first to get rid of all your cards by laying them down in sets and runs, then discarding your last card. That's called closing, and it wins the game." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sii il primo a liberarti di tutte le carte calandole in tris e scale e scartando l’ultima. Si chiama chiudere, e chi chiude vince la partita."
+          }
+        }
+      }
+    },
+    "Before opening you may take the discard only if you open with it that same turn. If you take it and can't reach 40, use Undo to put it back." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di aprire puoi prendere la carta degli scarti solo se apri con quella carta nello stesso turno. Se la prendi e non arrivi a 40, usa Annulla per rimetterla."
+          }
+        }
+      }
+    },
+    "Before opening, you can't discard a joker or a card that fits a set or run on the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di aprire non puoi scartare un jolly né una carta che si attacca a un tris o a una scala sul tavolo."
+          }
+        }
+      }
+    },
+    "By difficulty" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per difficoltà"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        }
+      }
+    },
+    "Card values: 2–10 as numbered; J, Q and K are 10; an ace is 11 (or 1 at the low end of a run, A 2 3). A joker counts as the card it stands for." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valori: dal 2 al 10 quanto indicato; J, Q e K valgono 10; l’asso vale 11 (o 1 in fondo a una scala, A 2 3). Il jolly vale quanto la carta che rappresenta."
+          }
+        }
+      }
+    },
+    "Cards" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte"
+          }
+        }
+      }
+    },
+    "Closing" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiusura"
+          }
+        }
+      }
+    },
+    "Computer" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer"
+          }
+        }
+      }
+    },
+    "Computer difficulty" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficoltà del computer"
+          }
+        }
+      }
+    },
+    "Deal" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuisci"
+          }
+        }
+      }
+    },
+    "Deal again" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gioca ancora"
+          }
+        }
+      }
+    },
+    "Debug builds only: the AI reasoning toggle, ticker and log." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo nelle build di debug: il ragionamento dell’IA, in diretta e nel registro."
+          }
+        }
+      }
+    },
+    "Developer options" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzioni sviluppatore"
+          }
+        }
+      }
+    },
+    "Difficulty" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficoltà"
+          }
+        }
+      }
+    },
+    "Discard" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarta"
+          }
+        }
+      }
+    },
+    "Discard it, or tap a set or run on the table to add it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scartala, o tocca un tris o una scala sul tavolo per attaccarla."
+          }
+        }
+      }
+    },
+    "Discard pile, empty" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarti, vuoto"
+          }
+        }
+      }
+    },
+    "Discard pile, top card %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarti, in cima %@"
+          }
+        }
+      }
+    },
+    "Discarding" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo scarto"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi"
+          }
+        }
+      }
+    },
+    "Dismiss turn summaries" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi il riepilogo dei turni"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine"
+          }
+        }
+      }
+    },
+    "Draw from the stock or take the discard." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesca dal mazzo o prendi la carta degli scarti."
+          }
+        }
+      }
+    },
+    "Draw from the stock, or take the %@ if you can open with it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesca dal mazzo, o prendi %@ se con quella carta puoi aprire."
+          }
+        }
+      }
+    },
+    "Draw from the stock." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesca dal mazzo."
+          }
+        }
+      }
+    },
+    "Easy" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facile"
+          }
+        }
+      }
+    },
+    "Everyone gets 13 cards. The rest are the stock, face down; its top card is turned up to start the discard pile." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ognuno riceve 13 carte. Le altre formano il mazzo, coperto; la prima carta viene girata e inizia gli scarti."
+          }
+        }
+      }
+    },
+    "Extra large" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molto grande"
+          }
+        }
+      }
+    },
+    "Extra small" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molto piccola"
+          }
+        }
+      }
+    },
+    "Face-down card" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carta coperta"
+          }
+        }
+      }
+    },
+    "Finds the best sets and runs, counts cards, avoids feeding you." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trova i tris e le scale migliori, conta le carte, evita di passarti carte utili."
+          }
+        }
+      }
+    },
+    "Game in progress" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partita in corso"
+          }
+        }
+      }
+    },
+    "Games" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partite"
+          }
+        }
+      }
+    },
+    "Goal" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obiettivo"
+          }
+        }
+      }
+    },
+    "Greedy and careless — makes mistakes." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avido e distratto: commette errori."
+          }
+        }
+      }
+    },
+    "Hand card size" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte in mano"
+          }
+        }
+      }
+    },
+    "Hand cards" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte in mano"
+          }
+        }
+      }
+    },
+    "Hard" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficile"
+          }
+        }
+      }
+    },
+    "Holds sets and runs back and simulates plausible futures." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene in mano tris e scale e simula le possibili mosse future."
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
+    "House rule (on in Settings): even after opening, you can't discard a card that fits a set or run on the table — except your last card, whose discard wins the game. So you can't lay down in a way that leaves two or more cards that all fit the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regola della casa (attiva nelle Impostazioni): anche dopo aver aperto, non puoi scartare una carta che si attacca a un tris o a una scala sul tavolo, tranne l’ultima carta, che scartata ti fa vincere. Quindi non puoi calare lasciandoti in mano due o più carte che si attaccano tutte al tavolo."
+          }
+        }
+      }
+    },
+    "House rule: you can't discard a card that fits a set or run on the table, even after opening — except your last card, to win." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regola della casa: non puoi scartare una carta che si attacca a un tris o a una scala sul tavolo, nemmeno dopo aver aperto, tranne l’ultima carta, per vincere."
+          }
+        }
+      }
+    },
+    "How to play" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come si gioca"
+          }
+        }
+      }
+    },
+    "ITALIAN RUMMY" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAMINO ITALIANO"
+          }
+        }
+      }
+    },
+    "If the stock runs out, the discard pile is shuffled to make a new one." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se il mazzo finisce, gli scarti vengono mescolati e formano un nuovo mazzo."
+          }
+        }
+      }
+    },
+    "Jack" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fante"
+          }
+        }
+      }
+    },
+    "Joker" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jolly"
+          }
+        }
+      }
+    },
+    "Jokers used" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jolly usati"
+          }
+        }
+      }
+    },
+    "Keep a card you can discard: every card left would fit on the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni una carta da scartare: tutte le carte rimaste si attaccano al tavolo."
+          }
+        }
+      }
+    },
+    "King" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Re"
+          }
+        }
+      }
+    },
+    "Large" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grande"
+          }
+        }
+      }
+    },
+    "Lay down" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cala"
+          }
+        }
+      }
+    },
+    "Lay down or cancel your staged sets & runs first." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima cala o annulla i tris e le scale che hai preparato."
+          }
+        }
+      }
+    },
+    "Lay down your sets & runs, or keep building." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cala i tuoi tris e scale, o continua a comporli."
+          }
+        }
+      }
+    },
+    "Make run" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai scala"
+          }
+        }
+      }
+    },
+    "Make set" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai tris"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media"
+          }
+        }
+      }
+    },
+    "Menu" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro"
+          }
+        }
+      }
+    },
+    "More sets and runs below" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri tris e scale più sotto"
+          }
+        }
+      }
+    },
+    "New deal" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova smazzata"
+          }
+        }
+      }
+    },
+    "New game" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova partita"
+          }
+        }
+      }
+    },
+    "No cards left — draw." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte finite: pareggio."
+          }
+        }
+      }
+    },
+    "No discarding playable cards" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente scarti di carte giocabili"
+          }
+        }
+      }
+    },
+    "No games played yet" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna partita"
+          }
+        }
+      }
+    },
+    "No joker in that set or run stands for %@." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun jolly in quel tris o scala rappresenta %@."
+          }
+        }
+      }
+    },
+    "No sets or runs given." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun tris o scala indicato."
+          }
+        }
+      }
+    },
+    "No sets or runs on the table yet" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun tris o scala sul tavolo"
+          }
+        }
+      }
+    },
+    "Not allowed in this phase of the turn." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è possibile in questa fase del turno."
+          }
+        }
+      }
+    },
+    "Once you've opened, you may discard any card. (The house rule in Settings bans discarding a card that fits the table even after opening.)" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo aver aperto puoi scartare qualsiasi carta. (La regola della casa, nelle Impostazioni, vieta di scartare una carta che si attacca al tavolo anche dopo aver aperto.)"
+          }
+        }
+      }
+    },
+    "Open (%lld)" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri (%lld)"
+          }
+        }
+      }
+    },
+    "Opening · %lld/%lld pts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Opening · %1$lld/%2$lld pts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apertura · %1$lld/%2$lld pt"
+          }
+        }
+      }
+    },
+    "Opening: %lld/%lld points staged." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Opening: %1$lld/%2$lld points staged."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apertura: %1$lld/%2$lld punti preparati."
+          }
+        }
+      }
+    },
+    "Opening: 40 points" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’apertura: 40 punti"
+          }
+        }
+      }
+    },
+    "Openings" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperture"
+          }
+        }
+      }
+    },
+    "Openings: games in which you laid your first 40 points. Jokers used: jokers you put on the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperture: partite in cui hai calato i primi 40 punti. Jolly usati: i jolly che hai messo sul tavolo."
+          }
+        }
+      }
+    },
+    "Outlined: the cards played on the winning turn" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidenziate: le carte giocate nel turno vincente"
+          }
+        }
+      }
+    },
+    "Played" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giocate"
+          }
+        }
+      }
+    },
+    "Player %lld" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giocatore %lld"
+          }
+        }
+      }
+    },
+    "Players" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giocatori"
+          }
+        }
+      }
+    },
+    "Queen" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donna"
+          }
+        }
+      }
+    },
+    "Ready to lay down" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto a calare"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azzera"
+          }
+        }
+      }
+    },
+    "Reset all stats?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azzerare tutte le statistiche?"
+          }
+        }
+      }
+    },
+    "Reset stats" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azzera le statistiche"
+          }
+        }
+      }
+    },
+    "Results" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risultati"
+          }
+        }
+      }
+    },
+    "Resume" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprendi"
+          }
+        }
+      }
+    },
+    "Run" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scala"
+          }
+        }
+      }
+    },
+    "Select cards for a set or run, or one card to discard." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli le carte per un tris o una scala, o una carta da scartare."
+          }
+        }
+      }
+    },
+    "Select exactly one card to discard." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una sola carta da scartare."
+          }
+        }
+      }
+    },
+    "Select one card from your hand first." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima scegli una carta dalla tua mano."
+          }
+        }
+      }
+    },
+    "Set" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tris"
+          }
+        }
+      }
+    },
+    "Sets & runs laid" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tris e scale calati"
+          }
+        }
+      }
+    },
+    "Sets and runs" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tris e scale"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni"
+          }
+        }
+      }
+    },
+    "Show AI reasoning" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il ragionamento dell’IA"
+          }
+        }
+      }
+    },
+    "Show tips" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra i suggerimenti"
+          }
+        }
+      }
+    },
+    "Small" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piccola"
+          }
+        }
+      }
+    },
+    "Sort hand by rank" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordina per valore"
+          }
+        }
+      }
+    },
+    "Sort hand by suit" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordina per seme"
+          }
+        }
+      }
+    },
+    "Stalemate" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pareggio"
+          }
+        }
+      }
+    },
+    "Start a new deal?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniziare una nuova smazzata?"
+          }
+        }
+      }
+    },
+    "Start a new game?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniziare una nuova partita?"
+          }
+        }
+      }
+    },
+    "Stock, %lld cards" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stock, %lld card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stock, %lld cards"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mazzo, %lld carta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mazzo, %lld carte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Table card size" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte sul tavolo"
+          }
+        }
+      }
+    },
+    "Table cards" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte sul tavolo"
+          }
+        }
+      }
+    },
+    "Tap %@ to group the selected cards." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca «%@» per raggruppare le carte scelte."
+          }
+        }
+      }
+    },
+    "Tap the discard pile to discard it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca gli scarti per scartarla."
+          }
+        }
+      }
+    },
+    "Tap to play" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca per giocare"
+          }
+        }
+      }
+    },
+    "That card can't be added there." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quella carta non si può attaccare lì."
+          }
+        }
+      }
+    },
+    "That set or run isn't on the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel tris o scala non è sul tavolo."
+          }
+        }
+      }
+    },
+    "The computers haven't played yet." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I computer non hanno ancora giocato."
+          }
+        }
+      }
+    },
+    "The discard pile is empty." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli scarti sono vuoti."
+          }
+        }
+      }
+    },
+    "The first time you lay down, your sets and runs must add up to at least 40 points, all in one turn." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prima volta che cali, i tuoi tris e scale devono valere almeno 40 punti, tutti nello stesso turno."
+          }
+        }
+      }
+    },
+    "The game in progress will be counted as a loss." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La partita in corso verrà contata come persa."
+          }
+        }
+      }
+    },
+    "The game is over." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La partita è finita."
+          }
+        }
+      }
+    },
+    "The line under the table telling you what to do next. What's happening (whose turn, your opening points, who won) always shows." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga sotto il tavolo che ti dice cosa fare. Ciò che succede (di chi è il turno, i tuoi punti di apertura, chi ha vinto) si vede sempre."
+          }
+        }
+      }
+    },
+    "The rules of Scala Quaranta" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le regole di Scala Quaranta"
+          }
+        }
+      }
+    },
+    "This game will be counted as a loss. (Home keeps it saved to resume later.)" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa partita verrà contata come persa. (La Home la tiene salvata per riprenderla più tardi.)"
+          }
+        }
+      }
+    },
+    "Those cards don't form a set or run." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste carte non formano né un tris né una scala."
+          }
+        }
+      }
+    },
+    "Tips" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggerimenti"
+          }
+        }
+      }
+    },
+    "Turn summaries" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riepilogo dei turni"
+          }
+        }
+      }
+    },
+    "Two decks of 52 plus 4 jokers: 108 cards." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due mazzi da 52 più 4 jolly: 108 carte."
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        }
+      }
+    },
+    "Unfinished games you leave for a new one count as losses." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le partite lasciate a metà per iniziarne una nuova contano come perse."
+          }
+        }
+      }
+    },
+    "Until you've opened you can't add cards to sets and runs on the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finché non hai aperto non puoi attaccare carte ai tris e alle scale sul tavolo."
+          }
+        }
+      }
+    },
+    "Version %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Version %1$@ (%2$@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versione %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "View table" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedi il tavolo"
+          }
+        }
+      }
+    },
+    "What does the joker stand for?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale carta rappresenta il jolly?"
+          }
+        }
+      }
+    },
+    "Where does %@ go?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove va %@?"
+          }
+        }
+      }
+    },
+    "Where does the joker go?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove va il jolly?"
+          }
+        }
+      }
+    },
+    "Win rate" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percentuale di vittorie"
+          }
+        }
+      }
+    },
+    "Won" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinte"
+          }
+        }
+      }
+    },
+    "You" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu"
+          }
+        }
+      }
+    },
+    "You + %lld computers" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You + %lld computer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You + %lld computers"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu + %lld computer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu + %lld computer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You can't discard %@: it fits on the table and you haven't opened." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non puoi scartare %@: si attacca al tavolo e non hai ancora aperto."
+          }
+        }
+      }
+    },
+    "You can't discard %@: it fits on the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non puoi scartare %@: si attacca al tavolo."
+          }
+        }
+      }
+    },
+    "You can't discard a joker before opening." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non puoi scartare un jolly prima di aprire."
+          }
+        }
+      }
+    },
+    "You can't discard the card you just took from the discard pile." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non puoi scartare la carta che hai appena preso dagli scarti."
+          }
+        }
+      }
+    },
+    "You closed — you win!" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai chiuso: hai vinto!"
+          }
+        }
+      }
+    },
+    "You must keep a card to discard." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devi tenere una carta da scartare."
+          }
+        }
+      }
+    },
+    "You must open before adding to sets and runs on the table." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devi aprire prima di attaccare carte ai tris e alle scale sul tavolo."
+          }
+        }
+      }
+    },
+    "You took %@ from the discard pile, so you must open with it this turn." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai preso %@ dagli scarti, quindi devi aprire con quella carta in questo turno."
+          }
+        }
+      }
+    },
+    "You took the %@: open with it this turn (or Undo)." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai preso %@: apri con quella carta in questo turno (o Annulla)."
+          }
+        }
+      }
+    },
+    "You vs %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You vs %1$@ · %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu contro %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "You win by laying down everything but one card and discarding it. You may close on any turn, even your first." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinci calando tutte le carte tranne una e scartando quella. Puoi chiudere in qualsiasi turno, anche al primo."
+          }
+        }
+      }
+    },
+    "You win!" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai vinto!"
+          }
+        }
+      }
+    },
+    "Your opening is %lld points; you need %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your opening is %1$lld points; you need %2$lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua apertura vale %1$lld punti; ne servono %2$lld."
+          }
+        }
+      }
+    },
+    "Your play" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo gioco"
+          }
+        }
+      }
+    },
+    "Your stats" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue statistiche"
+          }
+        }
+      }
+    },
+    "Your turn" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca a te"
+          }
+        }
+      }
+    },
+    "added %lld cards to the table" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha attaccato %lld carte"
+          }
+        }
+      }
+    },
+    "added the %@ to the table" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha attaccato %@"
+          }
+        }
+      }
+    },
+    "closed" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha chiuso"
+          }
+        }
+      }
+    },
+    "discard" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "scarti"
+          }
+        }
+      }
+    },
+    "discarded the %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha scartato %@"
+          }
+        }
+      }
+    },
+    "discarded the %@ and closed" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha scartato %@ e ha chiuso"
+          }
+        }
+      }
+    },
+    "drew" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha pescato"
+          }
+        }
+      }
+    },
+    "laid down %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha calato %@"
+          }
+        }
+      }
+    },
+    "opened" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha aperto"
+          }
+        }
+      }
+    },
+    "passed" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha passato"
+          }
+        }
+      }
+    },
+    "swapped %lld cards for jokers" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha sostituito %lld jolly"
+          }
+        }
+      }
+    },
+    "swapped the %@ for a joker" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha sostituito un jolly con %@"
+          }
+        }
+      }
+    },
+    "took the %@ from the discard pile" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha preso %@ dagli scarti"
+          }
+        }
+      }
+    },
+    "you hold %lld cards" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "you hold %lld card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "you hold %lld cards"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "hai %lld carta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "hai %lld carte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "you hold %lld cards, opened" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "you hold %lld card, opened"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "you hold %lld cards, opened"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "hai %lld carta, hai aperto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "hai %lld carte, hai aperto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
