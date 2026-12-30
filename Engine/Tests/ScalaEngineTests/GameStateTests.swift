@@ -119,12 +119,12 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
     }
 
     /// Seat 0 to draw, not yet opened, with `top` on the discard pile.
-    private func drawPosition(hand: String, top: String) -> GameState {
+    private func drawPosition(hand: String, top: String, rules: RuleOptions = .house) -> GameState {
         let mine = Card.parse(hand), topCard = c(top)
         let rest = Card.fullDeck.filter { !mine.contains($0) && $0 != topCard }
         return GameState(players: [.init(hand: mine), .init(hand: Array(rest.prefix(13)))],
                          stock: Array(rest.dropFirst(13)), discardPile: [topCard], table: [],
-                         current: 0, phase: .draw)
+                         current: 0, phase: .draw, rules: rules)
     }
 
     @Test func unopenedMayTakeDiscardOnlyToOpenWithIt() throws {
@@ -148,8 +148,46 @@ private func position(hand: String, opened: Bool = false, table: [Meld] = [],
 
     @Test func openingWithDiscardMustLeaveACardToDiscard() {
         // K-K-K + 9-9-9 = 57 uses every card: nothing left to discard, and 9-9-9 alone is short.
-        #expect(!drawPosition(hand: "KS KD 9H 9C 9D", top: "KC").canDrawDiscard)
-        #expect(drawPosition(hand: "KS KD 9H 9C 9D 2C", top: "KC").canDrawDiscard)
+        let base = RuleOptions(noPlayableDiscards: true, closeWithoutDiscard: false)
+        #expect(!drawPosition(hand: "KS KD 9H 9C 9D", top: "KC", rules: base).canDrawDiscard)
+        #expect(drawPosition(hand: "KS KD 9H 9C 9D 2C", top: "KC", rules: base).canDrawDiscard)
+        // Closing without a discard: laying every card down closes, so taking it is fine.
+        #expect(drawPosition(hand: "KS KD 9H 9C 9D", top: "KC").canDrawDiscard)
+    }
+
+    @Test func closeWithoutDiscardByLayingDownEverything() throws {
+        var g = position(hand: "KC KD KH QS QH QD JC JD JH", rules: .house)
+        try g.apply(.meld([meld("KC KD KH"), meld("QS QH QD"), meld("JC JD JH")]))
+        #expect(g.winner == 0)
+        #expect(g.history.last == .closed(player: 0))
+        #expect(throws: RuleViolation.gameOver) { try g.applying(.drawStock) }
+    }
+
+    @Test func closeWithoutDiscardByAddingTheLastCard() throws {
+        let table = [meld("5S 6S 7S")]
+        var g = position(hand: "8S", opened: true, table: table, rules: .house)
+        try g.apply(.extend(meldIndex: 0, card: c("8S"), result: meld("5S 6S 7S 8S")))
+        #expect(g.winner == 0)
+        #expect(g.history.last == .closed(player: 0))
+    }
+
+    @Test func withoutTheRuleTheLastCardMustBeDiscarded() throws {
+        let rules = RuleOptions(noPlayableDiscards: true, closeWithoutDiscard: false)
+        let g = position(hand: "8S", opened: true, table: [meld("5S 6S 7S")], rules: rules)
+        #expect(!g.tableActions.contains { if case .extend = $0 { true } else { false } })
+        #expect(throws: RuleViolation.mustKeepCardToDiscard) {
+            try g.applying(.extend(meldIndex: 0, card: c("8S"), result: meld("5S 6S 7S 8S")))
+        }
+        var closed = g
+        try closed.apply(.discard(c("8S")))   // its discard still closes (house rule, last card)
+        #expect(closed.winner == 0)
+    }
+
+    @Test func savedRulesWithoutTheNewOptionKeepTheOldRule() throws {
+        let old = try JSONDecoder().decode(RuleOptions.self, from: Data(#"{"noPlayableDiscards":true}"#.utf8))
+        #expect(old == RuleOptions(noPlayableDiscards: true, closeWithoutDiscard: false))
+        let round = try JSONDecoder().decode(RuleOptions.self, from: JSONEncoder().encode(RuleOptions.house))
+        #expect(round == .house)
     }
 
     @Test func solverOpeningCanBeForcedToIncludeACard() {
@@ -341,10 +379,11 @@ enum RandomBot {
             if let next = try? g.applying(.meld(melds)) { g = next; break }
             melds.removeLast()
         }
-        for _ in 0..<3 {
+        for _ in 0..<3 where !g.isFinished {
             guard let action = g.tableActions.randomElement(using: &rng) else { break }
             try g.apply(action)
         }
+        if g.isFinished { return }   // laid down the last card: closed without a discard
         try g.apply(.discard(g.legalDiscards.randomElement(using: &rng)!))
     }
 }

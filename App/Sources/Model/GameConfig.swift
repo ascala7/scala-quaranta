@@ -144,10 +144,14 @@ enum Settings {
     /// Read when a game is dealt; each game keeps its rule in its saved state. Also a launch
     /// argument: `-noPlayableDiscards NO` plays the base rules.
     static let noPlayableDiscardsKey = "noPlayableDiscards"
+    /// House rule: you may lay down or add your last card to close, with no discard (default on).
+    /// Read when a game is dealt, like the rule above; launch argument `-closeWithoutDiscard NO`.
+    static let closeWithoutDiscardKey = "closeWithoutDiscard"
 
     static var rules: RuleOptions {
         let d = UserDefaults.standard
-        return RuleOptions(noPlayableDiscards: d.object(forKey: noPlayableDiscardsKey) == nil
-                           || d.bool(forKey: noPlayableDiscardsKey))
+        func on(_ key: String) -> Bool { d.object(forKey: key) == nil || d.bool(forKey: key) }
+        return RuleOptions(noPlayableDiscards: on(noPlayableDiscardsKey),
+                           closeWithoutDiscard: on(closeWithoutDiscardKey))
     }
 }

@@ -48,8 +48,9 @@ public struct MediumPolicy: TurnPolicy {
         return Planner.plans(input).map { plan in
             Scored(plan: plan,
                    distance: plan.closes ? 0 : evaluator.distance(plan.remaining, opened: plan.opened),
-                   danger: dangerWeight * discardDanger(plan.discard, table: plan.table, next: next, pickedUp: picked,
-                                                         model: pickupDanger))
+                   danger: plan.discard.map {
+                       dangerWeight * discardDanger($0, table: plan.table, next: next, pickedUp: picked, model: pickupDanger)
+                   } ?? 0)
         }.sorted { $0.value < $1.value }
     }
 
@@ -89,7 +90,7 @@ public struct MediumPolicy: TurnPolicy {
                 + "discard danger \(fmt(best.danger)).")
         }
         for alt in scored.dropFirst().prefix(2) {
-            trace.append("Alternative: discard \(alt.plan.discard) → \(fmt(alt.value)) "
+            trace.append("Alternative: \(alt.plan.summary) → \(fmt(alt.value)) "
                 + "(distance \(fmt(alt.distance)) + danger \(fmt(alt.danger))).")
         }
         return Decision(actions: best.plan.allActions, trace: trace)

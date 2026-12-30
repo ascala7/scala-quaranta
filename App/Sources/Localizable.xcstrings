@@ -505,12 +505,12 @@
         }
       }
     },
-    "3. Discard one card face up. That ends your turn." : {
+    "3. Discard one card face up. That ends your turn (unless you've just closed)." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3. Scarta una carta scoperta: il tuo turno finisce."
+            "value" : "3. Scarta una carta scoperta: il tuo turno finisce (a meno che tu non abbia appena chiuso)."
           }
         }
       }
@@ -635,12 +635,12 @@
         }
       }
     },
-    "Be the first to get rid of all your cards by laying them down in sets and runs, then discarding your last card. That's called closing, and it wins the game." : {
+    "Be the first to get rid of all your cards by laying them down in sets and runs. That's called closing, and it wins the game." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sii il primo a liberarti di tutte le carte calandole in tris e scale e scartando l’ultima. Si chiama chiudere, e chi chiude vince la partita."
+            "value" : "Sii il primo a liberarti di tutte le carte calandole in tris e scale. Si chiama chiudere, e chi chiude vince la partita."
           }
         }
       }
@@ -701,6 +701,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carte"
+          }
+        }
+      }
+    },
+    "Close without discarding" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudere senza scartare"
           }
         }
       }
@@ -2073,6 +2083,26 @@
         }
       }
     },
+    "You always keep a card to discard: discarding your last card is how you close." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni sempre una carta da scartare: si chiude scartando l’ultima carta."
+          }
+        }
+      }
+    },
+    "You can win by laying down or adding your last card to a set or run: no discard needed." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi vincere calando o attaccando l’ultima carta a un tris o a una scala: non serve scartare."
+          }
+        }
+      }
+    },
     "You can't discard %@: it fits on the table and you haven't opened." : {
       "localizations" : {
         "it" : {
@@ -2119,6 +2149,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hai chiuso: hai vinto!"
+          }
+        }
+      }
+    },
+    "You may close on any turn, even your first." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi chiudere in qualsiasi turno, anche al primo."
           }
         }
       }
@@ -2179,12 +2219,22 @@
         }
       }
     },
-    "You win by laying down everything but one card and discarding it. You may close on any turn, even your first." : {
+    "You win by laying down everything but one card and discarding it. (The house rule in Settings lets you close by laying down or adding your last card, with no discard.)" : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vinci calando tutte le carte tranne una e scartando quella. Puoi chiudere in qualsiasi turno, anche al primo."
+            "value" : "Vinci calando tutte le carte tranne una e scartando quella. (La regola della casa nelle Impostazioni ti permette di chiudere calando o attaccando l’ultima carta, senza scartare.)"
+          }
+        }
+      }
+    },
+    "You win when your hand is empty: lay down or add every card, or discard your last one. With the house rule (on in Settings) no final discard is needed: adding your last card to a set or run closes." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinci quando resti senza carte: cala o attacca tutte le carte, oppure scarta l’ultima. Con la regola della casa (attiva nelle Impostazioni) non serve lo scarto finale: attaccare l’ultima carta a un tris o a una scala chiude."
           }
         }
       }
@@ -2271,6 +2321,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ha chiuso"
+          }
+        }
+      }
+    },
+    "closed without discarding" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha chiuso senza scartare"
           }
         }
       }

@@ -60,9 +60,11 @@ public enum TurnRules {
                                                      closing: rest.count == 1)
             }
         }
-        if let p = MeldSolver.bestOpening(hand, including: card), discardable(p.melds, leaving: p.deadwood),
-           !p.deadwood.isEmpty {
-            return p.melds
+        if let p = MeldSolver.bestOpening(hand, including: card) {
+            // Laying everything closes, which needs no discard when the rule allows it.
+            if p.deadwood.isEmpty ? rules.closeWithoutDiscard : discardable(p.melds, leaving: p.deadwood) {
+                return p.melds
+            }
         }
         // Hold one other card back to discard.
         var tried = Set<Face?>()
@@ -82,8 +84,11 @@ public enum TurnRules {
         opening(using: top, hand: hand + [top], table: table, rules: rules) != nil
     }
 
-    /// Fewest cards a player may hold after a melding action: one, to discard (or close with).
-    public static let minimumHandAfterMelding = 1
+    /// Fewest cards a player may hold after a melding action: one, to discard (or close with) —
+    /// none when closing without a discard is allowed (melding the last card wins).
+    public static func minimumHandAfterMelding(_ rules: RuleOptions) -> Int {
+        rules.closeWithoutDiscard ? 0 : 1
+    }
 
     /// Every legal `.extend` action for this hand.
     public static func extensions(hand: [Card], table: [Meld]) -> [Action] {
@@ -146,7 +151,7 @@ extension GameState {
     /// produced by the solver instead).
     public var tableActions: [Action] {
         guard phase == .play, currentPlayer.hasOpened else { return [] }
-        let keep = TurnRules.minimumHandAfterMelding
+        let keep = TurnRules.minimumHandAfterMelding(rules)
         let ext = currentPlayer.hand.count > keep
             ? TurnRules.extensions(hand: currentPlayer.hand, table: table) : []
         let all = ext + TurnRules.jokerSwaps(hand: currentPlayer.hand, table: table)
@@ -225,11 +230,12 @@ extension GameState {
         }
         let before = self
         try removeFromHand(melds.flatMap(\.cards),
-                           keeping: TurnRules.minimumHandAfterMelding)
+                           keeping: TurnRules.minimumHandAfterMelding(rules))
         players[current].hasOpened = true
         table += melds
         try keepDiscard(or: before)
         history.append(.melded(player: current, melds: melds, opening: opening))
+        closeIfHandEmpty()
     }
 
     private mutating func extend(_ i: Int, _ card: Card, _ result: Meld) throws(RuleViolation) {
@@ -238,10 +244,20 @@ extension GameState {
         guard table.indices.contains(i) else { throw .noSuchMeld(i) }
         guard table[i].additions(of: card).contains(result) else { throw .illegalExtension }
         let before = self
-        try removeFromHand([card], keeping: TurnRules.minimumHandAfterMelding)
+        try removeFromHand([card], keeping: TurnRules.minimumHandAfterMelding(rules))
         table[i] = result
         try keepDiscard(or: before)
         history.append(.extended(player: current, meldIndex: i, card: card))
+        closeIfHandEmpty()
+    }
+
+    /// Melding the last card (allowed by `closeWithoutDiscard`) closes: the player wins with no
+    /// discard.
+    private mutating func closeIfHandEmpty() {
+        guard currentPlayer.hand.isEmpty else { return }
+        takenFromDiscard = nil
+        history.append(.closed(player: current))
+        phase = .finished(winner: current)
     }
 
     private mutating func swapJoker(_ i: Int, _ card: Card) throws(RuleViolation) {
@@ -289,7 +305,8 @@ extension GameState {
     /// (discarding it closes), playable or not, unless it was just taken from the discard pile.
     private mutating func keepDiscard(or before: GameState) throws(RuleViolation) {
         meldedThisTurn = true
-        guard rules.noPlayableDiscards else { return }
+        // An empty hand has closed: there's nothing left to discard.
+        guard rules.noPlayableDiscards, !currentPlayer.hand.isEmpty else { return }
         let closing = currentPlayer.hand.count == 1
         let ok = currentPlayer.hand.contains {
             TurnRules.canDiscardAfterMelding($0, table: table, takenFromDiscard: takenFromDiscard, rules: rules,

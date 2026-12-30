@@ -43,12 +43,15 @@ struct GreedyPolicy: TurnPolicy {
         }
         // Fewest cards left; then keep cards that connect to others; then dump high cards.
         let best = plans.min { a, b in
-            let ka = (a.remaining.count, HandEvaluator.connections(a.discard, in: a.remaining), -a.discard.handValue)
-            let kb = (b.remaining.count, HandEvaluator.connections(b.discard, in: b.remaining), -b.discard.handValue)
+            func key(_ p: TurnPlan) -> (Int, Int, Int) {
+                guard let d = p.discard else { return (p.remaining.count, 0, 0) }
+                return (p.remaining.count, HandEvaluator.connections(d, in: p.remaining), -d.handValue)
+            }
+            let ka = key(a), kb = key(b)
             return ka < kb
         }!
         return Decision(actions: best.allActions, trace: [
-            "\(best.summary); \(best.remaining.count) cards left, \(best.discard) connects to nothing useful."])
+            "\(best.summary); \(best.remaining.count) cards left, \(best.discard.map(String.init(describing:)) ?? "nothing") connects to nothing useful."])
     }
 }
 

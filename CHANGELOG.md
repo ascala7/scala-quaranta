@@ -18,6 +18,10 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
 
 - Italian: the whole app is now available in Italian, chosen automatically when your iPhone is
   set to Italian (or pick it for this app alone in Settings → Scala Quaranta → Language).
+- Close without discarding: you can now win by laying down your last cards or adding your last
+  card to a set or run on the table, with no final discard. On by default; turn it off in
+  Home → Settings → Close without discarding to always end with a discard. The computers play
+  the same rule.
 
 ### Changed
 - House rule: you can now discard your last card to win even if it fits a set or run on the

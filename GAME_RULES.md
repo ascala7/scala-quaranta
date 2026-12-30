@@ -54,7 +54,8 @@ Values matter for the 40-point opening.
 
 - A card taken from the discard pile can't be discarded again the same turn.
 - **Before you've opened**, you may take it only to open with it that turn (at least 40
-  points, still leaving a card to discard). The app lets you take it and try; if you can't
+  points, still leaving a card to discard — or laying down every card, under the
+  close-without-discarding house rule). The app lets you take it and try; if you can't
   open, Undo puts it back. The computers only take it when they can open with it.
 
 ### Discarding
@@ -70,8 +71,11 @@ Values matter for the 40-point opening.
 
 ### Closing
 
-- Discarding your last card **closes** the game and wins it. You may lay down everything but
-  that last card in the same turn.
+- Emptying your hand **closes** the game and wins it. Discarding your last card closes; you may
+  lay down everything but that last card in the same turn.
+- **House rule** (the default; Home → Settings → *Close without discarding*): you may also
+  close by laying down or adding your last card to a set or run, with no final discard. Turned
+  off, you must always keep a card to discard (laying down or adding your last card is refused).
 - You may close on any turn, including your first.
 
 ### Empty stock
@@ -81,5 +85,4 @@ When the stock runs out, the discard pile is shuffled to make a new stock.
 ## Not played here
 
 Scoring across several deals (and elimination at 101 points), alternative card values, the
-old five-card limit on runs (with splitting), closing without a final discard, and other
-regional variants.
+old five-card limit on runs (with splitting), and other regional variants.

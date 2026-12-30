@@ -409,6 +409,26 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(version.label.hasPrefix("Version 1."), version.label)
     }
 
+    /// Home → Settings → Close without discarding: the note under it says what the rule does,
+    /// for either setting. (The rule itself is covered by the engine tests.)
+    func testCloseWithoutDiscardingSetting() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetState", "YES"]
+        app.launch()
+        let toggle = app.switches["settings.closeWithoutDiscard"]
+        XCTAssertTrue(app.buttons["home.rules"].waitForExistence(timeout: 10))
+        for _ in 0..<6 where !toggle.isHittable { app.swipeUp() }
+        XCTAssertTrue(toggle.isHittable)
+        let onNote = app.staticTexts["You can win by laying down or adding your last card to a set or run: no discard needed."]
+        let offNote = app.staticTexts["You always keep a card to discard: discarding your last card is how you close."]
+        let wasOn = (toggle.value as? String) == "1"
+        XCTAssertTrue((wasOn ? onNote : offNote).exists)
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue((wasOn ? offNote : onNote).waitForExistence(timeout: 2))
+        toggle.switches.firstMatch.tap()   // leave it as it was
+        XCTAssertTrue((wasOn ? onNote : offNote).waitForExistence(timeout: 2))
+    }
+
     /// An iPhone set to Italian gets the app in Italian: Home, How to play and the table.
     func testItalian() {
         let app = XCUIApplication()

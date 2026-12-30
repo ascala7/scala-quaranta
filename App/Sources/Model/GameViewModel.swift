@@ -527,6 +527,8 @@ final class GameViewModel {
         if let discarded {
             parts.append(closed ? String(localized: "discarded the \(discarded.description) and closed")
                                 : String(localized: "discarded the \(discarded.description)"))
+        } else if closed {
+            parts.append(String(localized: "closed without discarding"))
         }
         let list = parts.isEmpty ? String(localized: "passed") : parts.formatted(.list(type: .and))
         return String(localized: "\(name) \(list).")
