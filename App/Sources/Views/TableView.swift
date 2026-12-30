@@ -32,28 +32,34 @@ struct TableView: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
+            // Card sizes follow one length: the width on a phone held upright, but no more than
+            // about half the height, so a wide or short window (iPad, iPhone Duo's outer screen,
+            // landscape) gets cards that fit top to bottom; the extra width goes to the table.
+            let base = Self.sizeBasis(geo.size)
             let sideInset: CGFloat = seats.left == nil ? 12 : 34
             ZStack {
                 FeltBackground()
 
                 VStack(spacing: 6) {
-                    topBar(width: w)
+                    topBar(width: base)
                         .padding(.horizontal, 12)
-                    tableArea(cardWidth: (w * 0.135 * tableCardSize.scale).rounded())
+                    // A wide table (iPad, landscape) shows the players' groups in two columns.
+                    tableArea(cardWidth: (base * 0.135 * tableCardSize.scale).rounded(),
+                              columns: w >= base * 1.5 ? 2 : 1)
                         .padding(.horizontal, sideInset)
                     controls
                         .padding(.horizontal, 12)
-                    let handWidth = (min(w / 4.6, 100) * handCardSize.scale).rounded()
+                    let handWidth = (base / 4.6 * handCardSize.scale).rounded()
                     HandView(game: game, cardWidth: handWidth)
                         .frame(height: handWidth * cardAspect + 20)
                 }
                 .frame(width: w)   // nothing (long text, a wide badge) may widen the table past the screen
 
                 if let left = seats.left {
-                    SideOpponent(game: game, seat: left, edge: .leading, cardWidth: w * 0.11)
+                    SideOpponent(game: game, seat: left, edge: .leading, cardWidth: base * 0.11)
                 }
                 if let right = seats.right {
-                    SideOpponent(game: game, seat: right, edge: .trailing, cardWidth: w * 0.11)
+                    SideOpponent(game: game, seat: right, edge: .trailing, cardWidth: base * 0.11)
                 }
                 if let a = game.announcement {
                     AnnouncementBanner(announcement: a, color: seatColor(a.seat)) { game.dismissAnnouncement() }
@@ -102,6 +108,62 @@ struct TableView: View {
             ReasoningView(entries: game.aiLog)
                 .presentationDetents([.medium, .large])
         }
+    }
+
+    /// The length card sizes are worked out from (see `body`). A large window (iPad, the iPhone
+    /// Duo unfolded) has room to spare top to bottom, so its cards may grow further before the
+    /// height stops them; on a phone the table needs that height.
+    static func sizeBasis(_ size: CGSize) -> CGFloat {
+        let large = min(size.width, size.height) >= 600
+        return min(size.width, size.height * (large ? 0.75 : 0.52))
+    }
+
+    /// One player's melds on the table, with their table indices.
+    private struct OwnerGroup {
+        let seat: Int
+        let melds: [(offset: Int, element: Meld)]
+    }
+
+    /// The players who have melds on the table, in seat order, split into rows of `columns`.
+    private func ownerRows(columns: Int) -> [[OwnerGroup]] {
+        let owners = game.meldOwners
+        let table = Array(game.state.table.enumerated())
+        let groups: [OwnerGroup] = game.state.players.indices.compactMap { seat in
+            let mine = table.filter { owners.indices.contains($0.offset) && owners[$0.offset] == seat }
+            return mine.isEmpty ? nil : OwnerGroup(seat: seat, melds: mine)
+        }
+        return stride(from: 0, to: groups.count, by: columns).map { Array(groups[$0..<min($0 + columns, groups.count)]) }
+    }
+
+    private func ownerRow(_ row: [OwnerGroup], columns: Int, selectedCard: Card?, cardWidth: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            ForEach(row, id: \.seat) { group in
+                ownerGroup(group.seat, group.melds, selectedCard: selectedCard, cardWidth: cardWidth)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            // A short last row keeps the columns' widths.
+            ForEach(0..<(columns - row.count), id: \.self) { _ in
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+            }
+        }
+    }
+
+    private func ownerGroup(_ seat: Int, _ melds: [(offset: Int, element: Meld)], selectedCard: Card?,
+                            cardWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            OwnerTag(name: game.name(of: seat), color: seatColor(seat))
+            FlowLayout(spacing: 10) {
+                ForEach(melds, id: \.offset) { i, meld in
+                    tableMeld(i, meld, selectedCard: selectedCard, cardWidth: cardWidth)
+                }
+            }
+        }
+        .padding(.leading, 8)
+        .overlay(alignment: .leading) {
+            Capsule().fill(seatColor(seat).opacity(0.85)).frame(width: 3)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("table.owner.\(seat)")
     }
 
     // MARK: Top bar: piles · top opponent · buttons
@@ -159,7 +221,7 @@ struct TableView: View {
 
     // MARK: Melds on the table (plus staged melds)
 
-    private func tableArea(cardWidth: CGFloat) -> some View {
+    private func tableArea(cardWidth: CGFloat, columns: Int) -> some View {
         let selectedCard = game.selected.count == 1 ? game.selected.first : nil
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -175,28 +237,10 @@ struct TableView: View {
                     }
                     Divider().overlay(.white.opacity(0.3))
                 }
-                // Grouped by who laid them (anyone may add to any meld).
-                let owners = game.meldOwners
-                let table = Array(game.state.table.enumerated())
-                ForEach(game.state.players.indices, id: \.self) { seat in
-                    let mine = table.filter { owners.indices.contains($0.offset) && owners[$0.offset] == seat }
-                    if !mine.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            OwnerTag(name: game.name(of: seat),
-                                     color: seatColor(seat))
-                            FlowLayout(spacing: 10) {
-                                ForEach(mine, id: \.offset) { i, meld in
-                                    tableMeld(i, meld, selectedCard: selectedCard, cardWidth: cardWidth)
-                                }
-                            }
-                        }
-                        .padding(.leading, 8)
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(seatColor(seat).opacity(0.85)).frame(width: 3)
-                        }
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("table.owner.\(seat)")
-                    }
+                // Grouped by who laid them (anyone may add to any meld), in rows of `columns`.
+                let rows = ownerRows(columns: columns)
+                ForEach(rows.indices, id: \.self) { r in
+                    ownerRow(rows[r], columns: columns, selectedCard: selectedCard, cardWidth: cardWidth)
                 }
                 if game.state.table.isEmpty && game.staged.isEmpty {
                     Text("No sets or runs on the table yet")
@@ -694,9 +738,10 @@ private struct MeldChoicePicker: View {
     /// size setting), but never wider than the panel. Height doesn't shrink them: when there are
     /// too many options to fit, the list scrolls instead.
     static func cardWidth(for choice: MeldChoice, in size: CGSize, scale: CGFloat) -> CGFloat {
-        let wanted = size.width * 0.2 * scale
+        let wanted = TableView.sizeBasis(size) * 0.2 * scale
         let longest = CGFloat(choice.options.map(\.cards.count).max() ?? 3)
-        let inner = size.width - 2 * 24 - 2 * 18 - 2 * 10        // screen, panel and option padding
+        let panel = min(size.width - 2 * 24, 500)                 // screen padding; the panel's widest
+        let inner = panel - 2 * 18 - 2 * 10                       // panel and option padding
         let fitsWidth = inner / (1 + 0.36 * (longest - 1))        // MeldView overlaps cards by 64%
         return max(40, min(wanted, fitsWidth)).rounded()
     }

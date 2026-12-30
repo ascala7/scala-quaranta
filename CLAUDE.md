@@ -12,7 +12,7 @@ game, played as a human vs. 1–3 computer opponents. Game rules live in
 
 | Decision | Choice |
 |---|---|
-| Platform | Native iOS, Swift, **SwiftUI** (portrait) |
+| Platform | Native iOS, Swift, **SwiftUI**: iPhone (portrait) and iPad (any orientation, resizable) |
 | Deployment target | **iOS 18.0**, forward-compatible through iOS 27+ |
 | Game scope | **Single deal** — whoever closes wins (no match-to-101 scoring yet) |
 | Players | 2–4; human + computers only (no multiplayer/networking) |
@@ -112,6 +112,14 @@ rebuild the take-the-discard step with `GameState.returningDiscard()` so nobody 
 (UserDefaults) records a game when it ends or is abandoned for a new one (a loss). Scripted
 launches (`-autostart`) never persist; `-resetState YES` clears both at launch (UI tests).
 Pacing lives in `GameConfig` (`aiStepDelay` 0.9 s, `flightSeconds` 0.75; `-fastAI` shrinks both).
+
+Screen shapes: card sizes come from `TableView.sizeBasis` (`min(width, height × 0.52)`, or
+× 0.75 in a large window — shorter side ≥ 600 pt: iPad, Duo unfolded — so iPad cards fill the
+screen), not the width alone, so landscape and the iPhone Duo's short outer screen get cards that
+fit top to bottom; a table at least 1.5× that basis wide shows the owner groups in two columns. Check a
+layout change with `TEST_RUNNER_LAYOUT_DIR=… xcodebuild test … -only-testing:ScalaQuarantaUITests/LayoutScreenshots`
+on an iPad (no simulator download needed). The Duo simulator can't run UI tests: install and
+launch with `simctl`, screenshot with `--display=1` (outer screen; the inner one stays dark).
 
 Guides: the yellow "what to do" glow (piles, the meld a selected card fits, staged melds) is
 `pulsingGlow(_:)` in `CardView.swift` — a repeating animation, still under Reduce Motion; it keeps

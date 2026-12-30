@@ -21,6 +21,10 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
   card to a set or run on the table, with no final discard. On by default; turn it off in
   Home → Settings → Close without discarding to always end with a discard. The computers play
   the same rule.
+- iPad: Scala Quaranta now runs on iPad, in portrait or landscape and in any window size. Cards
+  are bigger to fill the larger screen, and on a wide screen the sets and runs on the table sit in two columns.
+  Wide or short iPhone screens (like the iPhone Duo's outer screen) also get cards that fit
+  top to bottom.
 
 ### Changed
 - The yellow glow that shows what to do now pulses gently, so it catches the eye: on the stock and
@@ -39,6 +43,8 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
   way get Undo back after the update.
 
 ### Internal
+- `LayoutScreenshots` UI test (skipped unless `TEST_RUNNER_LAYOUT_DIR` is set) saves the table,
+  the joker choices and Home in portrait and landscape, to check other screen shapes.
 - Added `CHANGELOG.md` and a pull request template that asks for a changelog entry.
 - Localization: `Localizable.xcstrings` string catalog (English source, Italian), engine messages
   translated in the app (`Localized.swift`), `scripts/sync-strings.sh`, and an Italian UI test.
