@@ -152,6 +152,36 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(prompt.label.contains("15/40"), prompt.label)   // 4+5+6
     }
 
+    /// Seed 24 deals you both jokers: one card plus two jokers can be placed many ways. The cards
+    /// stay readable and the list scrolls, with a "more below" chip until you reach the end.
+    func testManyJokerChoicesScroll() {
+        let app = launchSeeded(24)
+        let any = app.descendants(matching: .any)
+        any["stock"].tap()
+        for id in [22, 104, 107] {
+            any["hand.card.\(id)"].coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.3)).tap()
+        }
+        app.buttons["button.meld"].tap()
+
+        let first = app.buttons["choice.0"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 3))
+        let more = any["choice.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 2), "no hint that more options are below")
+        XCTAssertGreaterThan(first.frame.height, 150, "the choice cards shrank")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "joker-choices-scroll"
+        shot.lifetime = .keepAlways
+        add(shot)
+
+        let options = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'choice.' AND identifier != 'choice.cancel'"))
+        let last = options.element(boundBy: options.count - 1)
+        for _ in 0..<6 where !last.isHittable { first.swipeUp(velocity: .slow) }
+        XCTAssertTrue(last.isHittable)
+        XCTAssertTrue(more.waitForNonExistence(timeout: 2), "the hint stayed at the end of the list")
+        last.tap()
+        XCTAssertFalse(first.exists)
+    }
+
     /// Dragging the left-most card to the right end moves it there.
     func testDragReordersHand() {
         let app = launchSeeded(94)

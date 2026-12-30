@@ -323,6 +323,16 @@
         }
       }
     },
+    "%lld more below" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre %lld sotto"
+          }
+        }
+      }
+    },
     "%lld of %lld won" : {
       "localizations" : {
         "en" : {

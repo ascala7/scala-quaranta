@@ -689,15 +689,77 @@ private struct MeldChoicePicker: View {
     var onPick: (Meld?) -> Void
 
     /// Big enough to read the joker's label: a step above the table cards (they follow the table
-    /// size setting), but never wider than the panel or so tall that the options leave the screen.
+    /// size setting), but never wider than the panel. Height doesn't shrink them: when there are
+    /// too many options to fit, the list scrolls instead.
     static func cardWidth(for choice: MeldChoice, in size: CGSize, scale: CGFloat) -> CGFloat {
         let wanted = size.width * 0.2 * scale
         let longest = CGFloat(choice.options.map(\.cards.count).max() ?? 3)
         let inner = size.width - 2 * 24 - 2 * 18 - 2 * 10        // screen, panel and option padding
         let fitsWidth = inner / (1 + 0.36 * (longest - 1))        // MeldView overlaps cards by 64%
-        let perOption = size.height * 0.62 / CGFloat(max(choice.options.count, 1)) - 44   // label, padding
-        let fitsHeight = perOption / cardAspect
-        return max(40, min(wanted, fitsWidth, fitsHeight)).rounded()
+        return max(40, min(wanted, fitsWidth)).rounded()
+    }
+
+    /// How many options are still below the visible part of the list (0 once you reach the end).
+    @State private var hiddenBelow = 0
+
+    private var options: some View {
+        VStack(spacing: 14) {
+            ForEach(Array(choice.options.enumerated()), id: \.offset) { i, meld in
+                Button { onPick(meld) } label: {
+                    VStack(spacing: 4) {
+                        MeldView(meld: meld, cardWidth: cardWidth)
+                        Text("\(meld.points) points")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity)
+                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.25)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(MeldChoice.label(meld))
+                .accessibilityIdentifier("choice.\(i)")
+            }
+        }
+    }
+
+    /// The options in a scroll view, with a fade and a "more below" chip until you reach the end.
+    private var scrollingOptions: some View {
+        ScrollView {
+            options
+        }
+        .scrollIndicators(.visible)
+        .onScrollGeometryChange(for: Int.self) { geo in
+            let below = geo.contentSize.height - (geo.contentOffset.y + geo.containerSize.height)
+            guard below > 8, !choice.options.isEmpty else { return 0 }
+            let perOption = geo.contentSize.height / CGFloat(choice.options.count)
+            return max(1, Int((below / perOption).rounded(.up)))
+        } action: { _, n in
+            withAnimation(.easeOut(duration: 0.2)) { hiddenBelow = n }
+        }
+        .overlay(alignment: .bottom) {
+            if hiddenBelow > 0 {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, Color(red: 0.05, green: 0.22, blue: 0.11)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 36)
+                    Label(String(localized: "\(hiddenBelow) more below"), systemImage: "chevron.down")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.yellow, in: Capsule())
+                        .padding(.bottom, 6)
+                        .frame(maxWidth: .infinity)
+                        .background(Color(red: 0.05, green: 0.22, blue: 0.11))
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("choice.more")
+            }
+        }
     }
 
     var body: some View {
@@ -708,22 +770,10 @@ private struct MeldChoicePicker: View {
                 Text(choice.title)
                     .font(.headline)
                     .foregroundStyle(.white)
-                ForEach(Array(choice.options.enumerated()), id: \.offset) { i, meld in
-                    Button { onPick(meld) } label: {
-                        VStack(spacing: 4) {
-                            MeldView(meld: meld, cardWidth: cardWidth)
-                            Text("\(meld.points) points")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.white.opacity(0.85))
-                        }
-                        .padding(10)
-                        .frame(maxWidth: .infinity)
-                        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.25)))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(MeldChoice.label(meld))
-                    .accessibilityIdentifier("choice.\(i)")
+                // All options at full size if they fit; otherwise they scroll.
+                ViewThatFits(in: .vertical) {
+                    options
+                    scrollingOptions
                 }
                 Button("Cancel") { onPick(nil) }
                     .font(.subheadline.weight(.semibold))

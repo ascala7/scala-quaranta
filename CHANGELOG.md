@@ -28,6 +28,9 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
   holding cards that all fit. (Turning the house rule off still plays the base rules.)
 
 ### Fixed
+- Choosing what a joker stands for: when there are many ways to place it (two jokers, say), the
+  cards no longer shrink to fit. The list scrolls instead, with a "more below" hint until you
+  reach the last option.
 - Taking the discard pile's card, leaving the app and coming back no longer gets you stuck: Undo
   still works, so you can put the card back if you can't open with it. Games already stuck this
   way get Undo back after the update.
