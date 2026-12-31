@@ -113,6 +113,10 @@ rebuild the take-the-discard step with `GameState.returningDiscard()` so nobody 
 launches (`-autostart`) never persist; `-resetState YES` clears both at launch (UI tests).
 Pacing lives in `GameConfig` (`aiStepDelay` 0.9 s, `flightSeconds` 0.75; `-fastAI` shrinks both).
 
+Guides: the yellow "what to do" glow (piles, the meld a selected card fits, staged melds) is
+`pulsingGlow(_:)` in `CardView.swift` — a repeating animation, still under Reduce Motion; it keeps
+one view structure on or off so matched-geometry flights aren't broken.
+
 Table UX: computers get random Italian names (seeded from the deal seed, so UI tests are stable);
 each seat has a colour (`seatColor`) used on its badge and on the group of melds it laid
 (owners come from `Event.melded` history). A computer taking the discard shows a banner with

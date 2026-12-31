@@ -114,6 +114,36 @@ private extension View {
     }
 }
 
+/// A soft yellow glow that slowly brightens and fades, so what to do next (draw here, this set
+/// or run takes your card) catches the eye. It holds still with Reduce Motion. The view keeps
+/// one structure whether it's on or off, so a card under it keeps its identity (and its flight).
+private struct PulsingGlow: ViewModifier {
+    var on: Bool
+    var radius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var bright = false
+
+    func body(content: Content) -> some View {
+        content
+            .shadow(color: .yellow.opacity(on ? (bright || reduceMotion ? 0.95 : 0.25) : 0), radius: on ? radius : 0)
+            .onChange(of: on, initial: true) { _, now in
+                if now && !reduceMotion {
+                    bright = false
+                    withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { bright = true }
+                } else {
+                    withAnimation(.easeOut(duration: 0.2)) { bright = false }   // ends the repeat
+                }
+            }
+    }
+}
+
+extension View {
+    /// See `PulsingGlow`.
+    func pulsingGlow(_ on: Bool = true, radius: CGFloat = 8) -> some View {
+        modifier(PulsingGlow(on: on, radius: radius))
+    }
+}
+
 /// Green baize with a soft vignette.
 struct FeltBackground: View {
     var body: some View {
@@ -148,6 +178,7 @@ struct MeldView: View {
         .overlay {
             if dashed {
                 RoundedRectangle(cornerRadius: 6).strokeBorder(.yellow, style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                    .pulsingGlow(radius: 5)
             }
         }
         .accessibilityElement(children: .ignore)
