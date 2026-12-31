@@ -138,9 +138,11 @@ final class AppStoreScreenshots: XCTestCase {
         let rules = app.buttons["home.rules"]
         XCTAssertTrue(rules.waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1.5)
+        // The card sits below the fold on short screens (iPhone Duo's outer screen); a tap during
+        // the splash → Home fade can be swallowed, so retry.
+        app.swipeUp()
         for _ in 0..<3 where !app.navigationBars["How to play"].exists {
-            if !rules.isHittable { app.swipeUp() }
-            if rules.isHittable { rules.tap() }
+            rules.tap()
             _ = app.navigationBars["How to play"].waitForExistence(timeout: 2)
         }
         XCTAssertTrue(app.navigationBars["How to play"].exists)

@@ -42,7 +42,9 @@ the screenshots in [`assets/appstore/screenshots/`](assets/appstore/screenshots/
    beyond Apple's own HTTPS also needs `ITSAppUsesNonExemptEncryption` revisited.
 5. **Screenshots** — only if the look changed: `App/scripts/make-screenshots.sh` for the 6.9"
    iPhone set, and `DEVICE="iPad Pro 13-inch (M5)" App/scripts/make-screenshots.sh` for the 13"
-   iPad set (required since 1.1 runs on iPad; written to `screenshots/ipad/`), then upload both.
+   iPad set (required since 1.1 runs on iPad; written to `screenshots/ipad/`), and
+   `DEVICE="iPhone Duo" App/scripts/make-screenshots.sh` for the iPhone Duo section (its outer
+   screen, 1398 × 2034; written to `screenshots/duo/`). Upload all three sets.
    The product page header (`assets/appstore/header.png`, 3840 × 1646) comes from
    `App/scripts/make-header.sh` — re-run it if the logo or card art changes.
 6. **Archive and upload**: in Xcode, select *Any iOS Device*, Product → Archive, then

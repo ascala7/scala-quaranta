@@ -4,6 +4,7 @@
 #
 #   scripts/make-screenshots.sh [output-folder]     # default: ../assets/appstore/screenshots
 #   DEVICE="iPad Pro 13-inch (M5)" scripts/make-screenshots.sh   # iPad: …/screenshots/ipad
+#   DEVICE="iPhone Duo" scripts/make-screenshots.sh              # Duo: …/screenshots/duo
 #
 # Scenes are seeded, so re-running gives the same pictures. Each run overwrites the eight files
 # (1-splash.png … 8-rules.png) and touches nothing else in the folder. Set DEVICE to use another
@@ -14,6 +15,7 @@ app=$here/..
 device=${DEVICE:-"iPhone 17 Pro Max"}
 default=$app/../assets/appstore/screenshots
 [[ $device == iPad* ]] && default=$default/ipad
+[[ $device == *Duo* ]] && default=$default/duo
 out=${1:-$default}
 mkdir -p $out
 out=${out:A}
