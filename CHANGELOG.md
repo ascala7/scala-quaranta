@@ -9,6 +9,8 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-31
+
 ### Added
 - Bigger cards: a new Extra large card size, larger than before, for the table and for your
   hand. The sizes now run Extra small, Small, Medium, Large, Extra large; your cards stay the

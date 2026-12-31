@@ -3,17 +3,20 @@
 # (1320 × 2868, the size App Store Connect requires) with a clean status bar.
 #
 #   scripts/make-screenshots.sh [output-folder]     # default: ../assets/appstore/screenshots
+#   DEVICE="iPad Pro 13-inch (M5)" scripts/make-screenshots.sh   # iPad: …/screenshots/ipad
 #
 # Scenes are seeded, so re-running gives the same pictures. Each run overwrites the eight files
 # (1-splash.png … 8-rules.png) and touches nothing else in the folder. Set DEVICE to use another
-# simulator.
+# simulator; App Store Connect needs the 13" iPad set (2064 × 2752) as well as the iPhone one.
 set -euo pipefail
 here=${0:A:h}
 app=$here/..
-out=${1:-$app/../assets/appstore/screenshots}
+device=${DEVICE:-"iPhone 17 Pro Max"}
+default=$app/../assets/appstore/screenshots
+[[ $device == iPad* ]] && default=$default/ipad
+out=${1:-$default}
 mkdir -p $out
 out=${out:A}
-device=${DEVICE:-"iPhone 17 Pro Max"}
 
 udid=$(xcrun simctl list devices available -j | python3 -c "
 import json, sys
