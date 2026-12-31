@@ -17,6 +17,7 @@ struct HomeView: View {
     @AppStorage(Settings.tableCardSizeKey) private var tableCardSize = Settings.defaultTableCardSize
     @AppStorage(Settings.handCardSizeKey) private var handCardSize = Settings.defaultHandCardSize
     @AppStorage(Settings.noPlayableDiscardsKey) private var noPlayableDiscards = true
+    @AppStorage(Settings.closeWithoutDiscardKey) private var closeWithoutDiscard = true
     @AppStorage(Settings.developerModeKey) private var developerMode = false
     @State private var showStats = false
     @State private var showRules = false
@@ -199,6 +200,14 @@ struct HomeView: View {
             Text(noPlayableDiscards
                  ? String(localized: "House rule: you can't discard a card that fits a set or run on the table, even after opening — except your last card, to win.")
                  : String(localized: "Base rules: only players who haven't opened are barred from discarding a card that fits a set or run on the table."))
+                .font(.footnote).foregroundStyle(.secondary)
+            Toggle("Close without discarding", isOn: $closeWithoutDiscard)
+                .font(.subheadline)
+                .padding(.top, 6)
+                .accessibilityIdentifier("settings.closeWithoutDiscard")
+            Text(closeWithoutDiscard
+                 ? String(localized: "You can win by laying down or adding your last card to a set or run: no discard needed.")
+                 : String(localized: "You always keep a card to discard: discarding your last card is how you close."))
                 .font(.footnote).foregroundStyle(.secondary)
             Text("Applies to new games.")
                 .font(.footnote).foregroundStyle(.secondary)

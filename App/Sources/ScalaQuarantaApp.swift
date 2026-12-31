@@ -30,6 +30,10 @@ struct RootView: View {
             GameStore.clear()
             StatsStore.save(PlayerStats())
         }
+        // Scripted launches (UI tests) start from the default settings, so a card size or rule
+        // changed by hand in the simulator can't break them. Settings passed as launch
+        // arguments still apply (they sit in a domain above the saved ones).
+        if autostart || UserDefaults.standard.bool(forKey: "resetState") { Settings.resetToDefaults() }
         _config = State(initialValue: config)
         _screen = State(initialValue: autostart ? .game : .splash)
         _game = State(initialValue: autostart ? GameViewModel(config: config) : nil)

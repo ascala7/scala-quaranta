@@ -21,13 +21,28 @@ public struct RuleOptions: Sendable, Hashable, Codable {
     /// cards so as to be left without a legal discard. When the bans leave no legal discard
     /// without any melding this turn, any card may be discarded.
     public var noPlayableDiscards: Bool
+    /// Close without discarding: a player may lay down or add their last card and win with an
+    /// empty hand, no discard needed (the user's rule, 2026-12-30). Off, a card must be kept to
+    /// discard, so closing always ends with a discard.
+    public var closeWithoutDiscard: Bool
 
-    public init(noPlayableDiscards: Bool = true) {
+    public init(noPlayableDiscards: Bool = true, closeWithoutDiscard: Bool = true) {
         self.noPlayableDiscards = noPlayableDiscards
+        self.closeWithoutDiscard = closeWithoutDiscard
     }
 
-    /// The app's default: the house rule on.
+    /// The app's default: both house rules on.
     public static let house = RuleOptions()
-    /// The base rules (GAME_RULES.md): playable discards banned only before opening.
-    public static let base = RuleOptions(noPlayableDiscards: false)
+    /// The base rules (GAME_RULES.md): playable discards banned only before opening, and
+    /// closing ends with a discard.
+    public static let base = RuleOptions(noPlayableDiscards: false, closeWithoutDiscard: false)
+
+    private enum CodingKeys: String, CodingKey { case noPlayableDiscards, closeWithoutDiscard }
+
+    /// Games saved before `closeWithoutDiscard` existed keep the rule they were dealt with (off).
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        noPlayableDiscards = try c.decode(Bool.self, forKey: .noPlayableDiscards)
+        closeWithoutDiscard = try c.decodeIfPresent(Bool.self, forKey: .closeWithoutDiscard) ?? false
+    }
 }

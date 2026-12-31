@@ -1,7 +1,8 @@
-/// A complete play phase: melds / extensions / swaps, then a discard.
+/// A complete play phase: melds / extensions / swaps, then a discard — or, closing without a
+/// discard (`RuleOptions.closeWithoutDiscard`), no discard at all (`discard` nil).
 struct TurnPlan: Sendable {
     var actions: [Action] = []
-    var discard: Card
+    var discard: Card?
     /// Hand left after the discard (empty = this plan closes and wins).
     var remaining: [Card]
     var table: [Meld]
@@ -10,7 +11,7 @@ struct TurnPlan: Sendable {
     var extensions: [Card] = []
     var swaps: [Card] = []
 
-    var allActions: [Action] { actions + [.discard(discard)] }
+    var allActions: [Action] { actions + (discard.map { [.discard($0)] } ?? []) }
     var closes: Bool { remaining.isEmpty }
 
     var summary: String {
@@ -18,7 +19,11 @@ struct TurnPlan: Sendable {
         if !laid.isEmpty { parts.append("lay \(laid.map(\.description).joined(separator: " "))") }
         if !extensions.isEmpty { parts.append("add \(extensions.map(\.description).joined(separator: " "))") }
         if !swaps.isEmpty { parts.append("swap \(swaps.map(\.description).joined(separator: " ")) for jokers") }
-        parts.append(closes ? "discard \(discard) and CLOSE" : "discard \(discard)")
+        if let discard {
+            parts.append(closes ? "discard \(discard) and CLOSE" : "discard \(discard)")
+        } else {
+            parts.append("CLOSE without discarding")
+        }
         return parts.joined(separator: ", ")
     }
 }
@@ -71,19 +76,33 @@ enum Planner {
 
     /// Builds the best-effort plan that ends by discarding `discard`: open/lay everything the
     /// solver melds, then greedily extend table melds and swap out jokers. Nil if the discard
-    /// would be illegal afterwards.
-    static func plan(_ input: PlanInput, discard: Card, hold: Bool = false) -> TurnPlan? {
-        guard let i = input.hand.firstIndex(of: discard) else { return nil }
+    /// would be illegal afterwards. With `discard` nil, the plan must meld the whole hand and
+    /// close without a discard (only when `closeWithoutDiscard` allows it).
+    static func plan(_ input: PlanInput, discard: Card?, hold: Bool = false) -> TurnPlan? {
         var hand = input.hand
-        hand.remove(at: i)
+        if let discard {
+            guard let i = hand.firstIndex(of: discard) else { return nil }
+            hand.remove(at: i)
+        } else if !input.rules.closeWithoutDiscard {
+            return nil
+        }
         var plan = TurnPlan(discard: discard, remaining: hand, table: input.table, opened: input.hasOpened)
         /// House rule: every melding step must leave `discard` legal (the engine checks after
         /// each action), so skip steps that would make it play on the table — unless the step
         /// leaves `discard` as the only card (`left` == 0 others), when discarding it closes.
-        func keepsDiscard(_ table: [Meld], left: Int) -> Bool {
-            !input.rules.noPlayableDiscards
-                || TurnRules.canDiscardAfterMelding(discard, table: table, takenFromDiscard: input.takenFromDiscard,
-                                                    rules: input.rules, closing: left == 0)
+        /// `rest`: the cards still held after the step, `discard` aside. With no discard planned
+        /// (closing by melding everything), each step must still leave some legal discard, as
+        /// the engine checks — or no cards at all.
+        func keepsDiscard(_ table: [Meld], rest: [Card]) -> Bool {
+            guard input.rules.noPlayableDiscards else { return true }
+            guard let discard else {
+                return rest.isEmpty || rest.contains {
+                    TurnRules.canDiscardAfterMelding($0, table: table, takenFromDiscard: input.takenFromDiscard,
+                                                     rules: input.rules, closing: rest.count == 1)
+                }
+            }
+            return TurnRules.canDiscardAfterMelding(discard, table: table, takenFromDiscard: input.takenFromDiscard,
+                                                    rules: input.rules, closing: rest.isEmpty)
         }
 
         func lay() -> Bool {
@@ -105,7 +124,7 @@ enum Planner {
                 return false
             }
             let used = Set(melds.flatMap(\.cards))
-            guard keepsDiscard(plan.table + melds, left: plan.remaining.filter { !used.contains($0) }.count)
+            guard keepsDiscard(plan.table + melds, rest: plan.remaining.filter { !used.contains($0) })
             else { return false }
             plan.opened = true
             plan.actions.append(.meld(melds))
@@ -129,7 +148,7 @@ enum Planner {
             for card in free where !card.isJoker || onlyJokers {
                 for m in plan.table.indices {
                     if let result = plan.table[m].additions(of: card).first(where: { r in
-                        var t = plan.table; t[m] = r; return keepsDiscard(t, left: plan.remaining.count - 1)
+                        var t = plan.table; t[m] = r; return keepsDiscard(t, rest: plan.remaining.filter { $0 != card })
                     }) {
                         plan.actions.append(.extend(meldIndex: m, card: card, result: result))
                         plan.table[m] = result
@@ -143,7 +162,8 @@ enum Planner {
             for card in free where !card.isJoker {
                 for m in plan.table.indices {
                     if let (meld, joker) = plan.table[m].replacingJoker(with: card),
-                       keepsDiscard({ var t = plan.table; t[m] = meld; return t }(), left: plan.remaining.count) {
+                       keepsDiscard({ var t = plan.table; t[m] = meld; return t }(),
+                                    rest: plan.remaining.filter { $0 != card } + [joker]) {
                         plan.actions.append(.swapJoker(meldIndex: m, card: card))
                         plan.table[m] = meld
                         plan.remaining.removeAll { $0 == card }
@@ -161,6 +181,7 @@ enum Planner {
         }
 
         if input.mustOpenWith != nil, !plan.opened { return nil }
+        guard let discard else { return plan.remaining.isEmpty ? plan : nil }
         let legal = TurnRules.legalDiscards(hand: plan.remaining + [discard], hasOpened: plan.opened,
                                             table: plan.table, takenFromDiscard: input.takenFromDiscard,
                                             rules: input.rules, melded: !plan.actions.isEmpty)
@@ -174,6 +195,8 @@ enum Planner {
             guard input.holdMelds, !all.closes, let held = plan(input, discard: d, hold: true) else { return [all] }
             return [held]
         }
+        // Laying down every card closes with no discard, when the rule allows it.
+        if let out = plan(input, discard: nil) { return [out] }
         let plans = candidateDiscards(input.hand).flatMap(build)
         if !plans.isEmpty { return plans }
         // Every heuristic candidate was illegal (e.g. unopened and all playable): try everything.

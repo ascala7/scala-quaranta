@@ -15,9 +15,12 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
   size you had chosen (the old sizes moved down a step and kept their size).
 - Bigger cards when choosing what a joker stands for: they follow the table card size and use
   the space on screen.
-
 - Italian: the whole app is now available in Italian, chosen automatically when your iPhone is
   set to Italian (or pick it for this app alone in Settings → Scala Quaranta → Language).
+- Close without discarding: you can now win by laying down your last cards or adding your last
+  card to a set or run on the table, with no final discard. On by default; turn it off in
+  Home → Settings → Close without discarding to always end with a discard. The computers play
+  the same rule.
 
 ### Changed
 - House rule: you can now discard your last card to win even if it fits a set or run on the
@@ -25,6 +28,9 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
   holding cards that all fit. (Turning the house rule off still plays the base rules.)
 
 ### Fixed
+- Choosing what a joker stands for: when there are many ways to place it (two jokers, say), the
+  cards no longer shrink to fit. The list scrolls instead, with a "more below" hint until you
+  reach the last option.
 - Taking the discard pile's card, leaving the app and coming back no longer gets you stuck: Undo
   still works, so you can put the card back if you can't open with it. Games already stuck this
   way get Undo back after the update.
@@ -33,6 +39,8 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
 - Added `CHANGELOG.md` and a pull request template that asks for a changelog entry.
 - Localization: `Localizable.xcstrings` string catalog (English source, Italian), engine messages
   translated in the app (`Localized.swift`), `scripts/sync-strings.sh`, and an Italian UI test.
+- UI tests start from the default settings (`-autostart` / `-resetState` forget card sizes,
+  tips and rules), so a setting changed by hand in the simulator can't make them fail.
 
 ## [1.0.0] — 2026-12-24
 

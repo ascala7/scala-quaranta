@@ -17,7 +17,7 @@ game, played as a human vs. 1–3 computer opponents. Game rules live in
 | Game scope | **Single deal** — whoever closes wins (no match-to-101 scoring yet) |
 | Players | 2–4; human + computers only (no multiplayer/networking) |
 | AI difficulty | Easy / Medium / Hard — **tiered techniques** (see [AI Design](#ai-design)) |
-| Rule variants | **Base rules** plus the house rule (no playable discards, default on); other variants not played |
+| Rule variants | **Base rules** plus two house rules, both default on: no playable discards, and close without discarding; other variants not played |
 | Project generation | **XcodeGen** (`project.yml`); pure logic is a SwiftPM package |
 
 > Development happens on `main`. The history was squashed to a single commit
@@ -138,8 +138,11 @@ form the stock, top card flipped to start the discard pile.
   table melds until opened. Unopened players may not discard a joker or a card that
   extends a table meld.
 - **Scoring values:** 2–10 face; J/Q/K = 10; Ace = 11 (set/high seq/in hand) or 1 (low seq).
-- **Closing:** meld down to 0 and discard last card (may meld all when closing). Closing is
-  allowed on any turn, including a player's first.
+- **Closing:** empty your hand. Discarding the last card closes; under the house rule
+  `RuleOptions.closeWithoutDiscard` (default on, user's rule 2026-12-30) laying down or adding the
+  last card closes too, with no discard (`TurnRules.minimumHandAfterMelding(rules)` is 0, and a
+  meld/extend that empties the hand finishes the game). Off, a melding action must keep a card
+  (`.mustKeepCardToDiscard`). Closing is allowed on any turn, including a player's first.
 - **Stock depletion:** reshuffle discard pile into a new stock.
 - **Discard pile:** a card taken from the discard pile can't be discarded the same turn. Before
   opening it may be taken only to open with it that turn (≥ 40, leaving a card to discard):
@@ -154,8 +157,12 @@ form the stock, top card flipped to start the discard pile.
   2026-12-24; `TurnRules.discardViolation(…closing:)`); a melding action that leaves no legal discard is refused
   (`.mustKeepDiscardableCard`), and the any-card fallback applies only if nothing was melded this
   turn (`GameState.meldedThisTurn`). Stored per game (`GameState.rules`; saves from before it
-  load as `.base`); `deal(…rules:)` and the position init default to `.house`. App setting:
-  Home → Settings (`Settings.noPlayableDiscardsKey`, launch arg `-noPlayableDiscards NO`). The
+  load as `.base`, and saves without `closeWithoutDiscard` load with it off); `deal(…rules:)` and
+  the position init default to `.house` (both rules on; `.base` has both off). App settings:
+  Home → Settings (`Settings.noPlayableDiscardsKey` / `closeWithoutDiscardKey`, launch args
+  `-noPlayableDiscards NO`, `-closeWithoutDiscard NO`). The planner also tries a plan with no
+  discard (`TurnPlan.discard` nil) that melds the whole hand, checking every step keeps a legal
+  discard as the engine does. The
   planner skips steps that would make its chosen discard playable. Engine tests use `.base`
   unless they say otherwise; AI tournaments play `.house` (`BASE_RULES=1` for base).
 

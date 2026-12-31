@@ -69,6 +69,30 @@ func matchup(_ a: any TurnPolicy, _ b: any TurnPolicy, games: Int, seed: UInt64 
         }
     }
 
+    /// 9-9-9 plus the 8♠ on the 5-6-7♠ run empties the hand: every tier closes with no discard
+    /// when the rule allows it. When it doesn't, it closes by discarding its last card instead.
+    @Test func everyTierClosesWithoutDiscarding() {
+        let table = [Meld.interpretations(of: Card.parse("5S 6S 7S"))[0]]
+        for rules in [RuleOptions.house, RuleOptions(noPlayableDiscards: true, closeWithoutDiscard: false)] {
+            let g = GameState(players: [.init(hand: Card.parse("8S 9C 9D 9H"), hasOpened: true),
+                                        .init(hand: Card.parse("2C 3C"))],
+                              stock: Card.parse("4D 4H"), discardPile: Card.parse("JD"), table: table,
+                              current: 0, phase: .play, turnNumber: 5, rules: rules)
+            var rng = SeededRNG(seed: 1)
+            for policy in Difficulty.allCases.map({ $0.makePolicy() }) {
+                let d = policy.play(g.view(for: 0), rng: &rng)
+                var s = g
+                for a in d.actions { try? s.apply(a) }
+                let discarded = d.actions.contains { if case .discard = $0 { true } else { false } }
+                if rules.closeWithoutDiscard {
+                    #expect(s.winner == 0 && !discarded, "\(policy.name): \(d.trace)")
+                } else {
+                    #expect(s.winner == 0 && discarded, "\(policy.name): \(d.trace)")
+                }
+            }
+        }
+    }
+
     @Test func mediumAvoidsFeedingTheNextPlayer() {
         // The next player (opened) took 9♣ from the discard pile earlier, so they're likely
         // collecting 9s. All my loose cards are otherwise equal; Medium should keep the 9♥.
