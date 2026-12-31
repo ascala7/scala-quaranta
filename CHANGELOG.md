@@ -23,6 +23,9 @@ Sections: **Added** (new features), **Changed** (different behaviour), **Fixed**
   the same rule.
 
 ### Changed
+- The yellow glow that shows what to do now pulses gently, so it catches the eye: on the stock and
+  discard pile when it's time to draw or discard, on the set or run your selected card fits, and
+  on the sets and runs you're about to lay down. It holds still if Reduce Motion is on.
 - House rule: you can now discard your last card to win even if it fits a set or run on the
   table. Before, a card that fit the table could never be discarded, so you could get stuck
   holding cards that all fit. (Turning the house rule off still plays the base rules.)

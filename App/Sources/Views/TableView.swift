@@ -242,7 +242,9 @@ struct TableView: View {
         return MeldView(meld: meld, cardWidth: cardWidth, highlighted: game.closingCards)
             .overlay {
                 if fits {
+                    // A pulsing glow, so "your card goes here" stands out among the cards.
                     RoundedRectangle(cornerRadius: 6).strokeBorder(.yellow, lineWidth: 2)
+                        .pulsingGlow(radius: 6)
                 }
             }
             .contentShape(Rectangle())
@@ -397,7 +399,7 @@ private struct Piles: View {
         HStack(alignment: .top, spacing: 10) {
             VStack(spacing: 4) {
                 CardView(card: game.state.stock.last, faceUp: false, width: cardWidth)
-                    .glow(drawing)
+                    .pulsingGlow(drawing)
                     .onTapGesture { withAnimation(.snappy) { game.tapStock() } }
                     .accessibilityIdentifier("stock")
                     .accessibilityLabel("Stock, \(game.state.stock.count) cards")
@@ -418,7 +420,7 @@ private struct Piles: View {
                             .frame(width: cardWidth, height: cardWidth * cardAspect)
                     }
                 }
-                .glow(canTakeDiscard || canDiscard)
+                .pulsingGlow(canTakeDiscard || canDiscard)
                 .onTapGesture { withAnimation(.snappy) { game.tapDiscardPile() } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityIdentifier("discardPile")
@@ -951,11 +953,6 @@ private struct PillButton: View {
     }
 }
 
-private extension View {
-    func glow(_ on: Bool) -> some View {
-        shadow(color: on ? .yellow.opacity(0.9) : .clear, radius: on ? 8 : 0)
-    }
-}
 
 /// Left-aligned wrapping layout for melds of varying width.
 struct FlowLayout: Layout {
